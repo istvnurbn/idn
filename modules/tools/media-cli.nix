@@ -1,24 +1,30 @@
 {
   den.aspects.media-cli = {
     os = {pkgs, ...}: let
-      # Shared by rip-cd and encode-wav
-      common = ''
+      # Shared by rip-cd, encode-wav and music-gain
+      readConf = ''
         # read a setting from abcde's config without running abcde
         read_conf() {
             # shellcheck source=/dev/null
             ( . "''${ABCDE_CONF:-$HOME/.abcde.conf}" >/dev/null 2>&1; v=''${!1:-}; printf '%s' "''${v:-$2}" )
         }
-
-        # show one status line: redrawn in place on a terminal, one per update otherwise
-        cols=$(tput cols 2>/dev/null || echo 80)
-        show() {
-            if [[ -t 1 ]]; then
-                printf '\r\033[K%s' "''${1:0:cols-1}"
-            else
-                printf '%s\n' "$1"
-            fi
-        }
       '';
+
+      # Shared by rip-cd and encode-wav
+      common =
+        readConf
+        + ''
+
+          # show one status line: redrawn in place on a terminal, one per update otherwise
+          cols=$(tput cols 2>/dev/null || echo 80)
+          show() {
+              if [[ -t 1 ]]; then
+                  printf '\r\033[K%s' "''${1:0:cols-1}"
+              else
+                  printf '%s\n' "$1"
+              fi
+          }
+        '';
 
       # One-line progress wrapper around abcde (reads ~/.abcde.conf).
       rip-cd = pkgs.writeShellApplication {
@@ -267,6 +273,9 @@
           # Run it after Picard has moved files into the library, never on staging:
           # encode-wav puts FLAC and MP3 in one staging folder, which spoils album gain.
 
+          ${readConf}
+          staging=$(realpath -m "$(read_conf OUTPUTDIR "$HOME/Music/staging")")
+
           usage() {
               cat <<'USAGE'
           music-gain [-f] [DIR...]
@@ -297,7 +306,8 @@
 
           rc=0
           for d in "''${dirs[@]}"; do
-              if [[ $(realpath -m "$d") == "$(realpath -m "$HOME/Music/staging")"* ]]; then
+              real=$(realpath -m "$d")
+              if [[ $real == "$staging" || $real == "$staging"/* ]]; then
                   echo "music-gain: skipping $d (staging; run after Picard)" >&2
                   continue
               fi
