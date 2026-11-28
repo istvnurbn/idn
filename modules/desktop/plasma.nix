@@ -69,5 +69,9 @@
     provides.to-users.homeManager = {
       imports = [inputs.plasma-manager.homeModules.plasma-manager];
     };
+
+    # Resolution, refresh rate, scale, HDR and VRR per monitor. KWin rewrites
+    # it in place (QFile), so a persisted single file holds.
+    persistHome.files = [".config/kwinoutputconfig.json"];
   };
 }
