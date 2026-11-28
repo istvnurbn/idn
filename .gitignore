@@ -22,6 +22,9 @@ Thumbs.db
 result
 result-*
 
+# Disk of the host VM (README: run-vermilion-vm)
+*.qcow2
+
 # Ignore automatically generated direnv output
 .direnv
 
