@@ -14,6 +14,8 @@
   extraChecks ? "",
   bootCommands ? "",
   extraModules ? [],
+  # The release the test boots; hosts.nix picks it per host
+  nixpkgs ? inputs.nixpkgs,
 }: {config, ...}: let
   layoutChecks = {config, ...}: let
     # Mounts and swapfiles as the disko declaration has them; a LUKS
@@ -106,7 +108,7 @@ in {
   intoAttr = ["checks" config.system config.name];
 
   instantiate = args:
-    (inputs.nixpkgs.lib.nixosSystem (args
+    (nixpkgs.lib.nixosSystem (args
       // {
         modules =
           args.modules

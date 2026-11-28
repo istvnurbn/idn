@@ -59,9 +59,12 @@ in {
   den.hosts.x86_64-linux = {
     # vermilion's root: btrfs subvolumes, / wiped at every boot. After the
     # layout checks it writes files, reboots and checks what the wipe
-    # removed and what /persist kept, in / and in steve's home.
+    # removed and what /persist kept, in / and in steve's home. Built from
+    # unstable like vermilion (hosts.nix); the luks variant keeps the wipe
+    # tested on stable.
     install-impermanence-root = lib.mkMerge [
       (installTest {
+        nixpkgs = inputs.nixpkgs-unstable;
         # A real user, so persistHome reaches home-manager the way it does on vermilion
         users.steve = {};
         extraModules = [nixosInstallStore];
@@ -125,7 +128,10 @@ in {
               machine.fail("test -e /home/steve/not-persisted")
         '';
       })
-      {settings = root;}
+      {
+        settings = root;
+        home-manager.module = inputs.home-manager-unstable.nixosModules.home-manager;
+      }
     ];
 
     # The same root inside LUKS2, unlocked at the console prompt
