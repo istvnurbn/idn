@@ -5,6 +5,7 @@
       den.aspects.xdg-folders
       (den.lib.policy.when ({host, ...}: host.hasAspect den.aspects.firefox) den.aspects.steve.provides.firefox-settings)
       (den.lib.policy.when ({host, ...}: host.hasAspect den.aspects.plasma) den.aspects.steve.provides.plasma-settings)
+      (den.lib.policy.when ({host, ...}: host.hasAspect den.aspects.media) den.aspects.steve.provides.picard-settings)
       (den.lib.policy.when ({host, ...}: host.hasAspect den.aspects.darwin-defaults) den.aspects.steve.provides.darwin-settings)
     ];
 

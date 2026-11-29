@@ -5,8 +5,8 @@ ref: let
   flake = builtins.getFlake ref;
   inherit (flake.inputs.nixpkgs) lib;
   hosts = flake.nixosConfigurations // flake.darwinConfigurations;
-  # The nix aspect registers the repo itself (registry.idn.flake = self), so
-  # any edit, even to a README, changes every host. Pin it; the VM tests drop
+  # The nix aspect registers a copy of the repo itself (registry.idn), so any
+  # edit, even to a README, changes every host. Pin it; the VM tests drop
   # the registry for the same reason (checks/_vm-test.nix).
   pinned = host:
     (host.extendModules {

@@ -14,6 +14,12 @@
       services.flatpak.packages = [
         "com.jeffser.Nocturne"
       ];
+
+      # Picard uses its "Move files to" folder literally: no ~ or $HOME, and a
+      # relative path is taken from each file's own folder. Aliasing /Users to
+      # /home lets a Picard.ini shared with a Mac name one folder for both:
+      # /Users/<user>/Music.
+      systemd.tmpfiles.rules = ["L /Users - - - - /home"];
     };
 
     darwin = {
@@ -23,6 +29,7 @@
         "gimp"
         "iina"
         "imageoptim"
+        "musicbrainz-picard"
         "spotify"
       ];
     };

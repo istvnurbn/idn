@@ -29,6 +29,11 @@
         ".config/helix"
         ".config/lazygit"
         ".config/mc/ini"
+        # Picard writes it in place (QSaveFile follows the link). Keep paths
+        # in it in the /Users/steve form, which NixOS aliases (apps/media.nix);
+        # each machine's own lines stay out of git (picard-ini-filter.sh), and
+        # its plugins come from steve/picard-settings.nix.
+        ".config/MusicBrainz/Picard.ini"
         ".config/scopebuddy"
         ".config/zed"
 

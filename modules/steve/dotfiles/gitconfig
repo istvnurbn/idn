@@ -11,6 +11,11 @@
 	autoSetupRemote = true
 [pull]
 	rebase = true
+# Stash and re-apply local changes around a rebase instead of refusing. Picard
+# rewrites idn's Picard.ini so often that git, which trusts the file size,
+# calls it changed even when the filtered content isn't.
+[rebase]
+	autoStash = true
 [commit]
 	gpgsign = true
 [tag]
@@ -19,3 +24,10 @@
     format = ssh
 [merge]
 	ff = only
+# Used by idn's .gitattributes for Picard.ini: each machine's own lines (window
+# layout, login, CD drive, e-mail, keys) stay out of commits and come back
+# after a pull. The script comes from the same checkout as this file.
+[filter "picard-local"]
+	clean = sh ~/idn/modules/steve/picard-ini-filter.sh clean
+	smudge = sh ~/idn/modules/steve/picard-ini-filter.sh smudge
+	required = true

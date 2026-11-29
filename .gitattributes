@@ -1,0 +1,4 @@
+# Picard keeps per-machine state (window layout, login, CD drive) in the same
+# file as its settings; the filter (defined in modules/steve/dotfiles/gitconfig)
+# keeps that part out of commits and puts it back on checkout.
+modules/steve/dotfiles/config/MusicBrainz/Picard.ini filter=picard-local

@@ -37,3 +37,7 @@ result-*
 
 # Zed project-local overrides
 .zed/
+
+# Qt saves Picard.ini through a temp file next to it. One left behind by a
+# killed Picard holds the unfiltered file (see .gitattributes).
+modules/steve/dotfiles/config/MusicBrainz/Picard.ini.*

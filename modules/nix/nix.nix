@@ -44,7 +44,17 @@
         # `nix shell idn#<pkg>` / `idn#unstable.<pkg>`: stable and unstable with
         # this repo's nixpkgs config, on every host, whether or not it uses
         # pkgs.unstable. Plain `nixpkgs#` stays the stock flake.
-        registry.idn.flake = inputs.self;
+        # The pinned copy leaves out Picard.ini. Nix reads tracked files from
+        # the work tree and skips git filters, so the live file's MusicBrainz
+        # login would otherwise sit in every system closure.
+        registry.idn.to = {
+          type = "path";
+          path = builtins.path {
+            name = "source";
+            path = inputs.self;
+            filter = path: _: path != "${inputs.self}/modules/steve/dotfiles/config/MusicBrainz/Picard.ini";
+          };
+        };
       };
 
       environment = {
