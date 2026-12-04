@@ -120,6 +120,7 @@
           '');
 
           alert-certs = lib.mkIf (cfg.certHosts != []) (check "certs" "daily" [pkgs.openssl pkgs.coreutils] ''
+            # shellcheck disable=SC2043 # one name is a valid list
             for name in ${lib.escapeShellArgs cfg.certHosts}; do
               if ! echo | timeout 20 openssl s_client -connect "$name:443" -servername "$name" 2>/dev/null |
                 openssl x509 -noout -checkend 1209600 >/dev/null 2>&1; then
