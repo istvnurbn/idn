@@ -1,8 +1,10 @@
 {lib, ...}: {
   den.aspects.tailscale = {
     # Hosts join the self-hosted headscale on semaphore (services/headscale.nix)
-    # once, by hand: `sudo tailscale up --login-server https://headscale.ittaspajtatanc.hu`.
-    # tailscaled keeps the login in /var/lib/tailscale, persisted below.
+    # once, by hand: `sudo tailscale up --login-server https://headscale.ittaspajtatanc.hu`,
+    # then `sudo systemctl restart tailscaled-set`, since `up` resets the
+    # flags set below. tailscaled keeps the login in /var/lib/tailscale,
+    # persisted below.
 
     # An exit node routes the tailnet's internet traffic. Advertising is set
     # here per host (hosts.nix); approving it and deciding who may use it is
@@ -10,6 +12,7 @@
     settings.exitNode = lib.mkEnableOption "advertising this host as a Tailscale exit node";
 
     nixos = {
+      config,
       host,
       lib,
       ...
@@ -39,6 +42,10 @@
         internalInterfaces = ["tailscale0"];
         enableIPv6 = true;
       };
+
+      # tailscaled adds connmark rules once it's up; where module loading gets
+      # locked after boot (server-internet-facing), load the module first
+      boot.kernelModules = lib.mkIf config.security.lockKernelModules ["xt_connmark"];
 
       # Firewall settings for Tailscale
       networking = {
