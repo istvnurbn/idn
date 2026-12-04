@@ -23,6 +23,32 @@
     };
   };
 
+  # Hetzner Cloud VPS: tailnet coordination, identity, website (hosts/semaphore.nix)
+  den.hosts.x86_64-linux.semaphore = {
+    users.steve = {};
+    settings = {
+      disko-btrfs-impermanence-main = {
+        device = "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_113613760";
+        swapSize = "4G";
+      };
+      tailscale.exitNode = true;
+      docker.denyForwarded = true;
+      headscale = {
+        domain = "headscale.ittaspajtatanc.hu";
+        baseDomain = "tail.ittaspajtatanc.hu";
+        issuer = "https://id.ittaspajtatanc.hu";
+        # PocketID's client IDs, once the two clients exist there (MIGRATION.md)
+        headscaleClientId = null;
+        headplaneClientId = null;
+      };
+      alerts = {
+        peer = "parallax";
+        # Every public name; they're in Certificate Transparency logs anyway
+        certHosts = map (n: "${n}ittaspajtatanc.hu") ["" "www." "id." "budget." "sts." "atuin." "headscale." "reverse-proxy."];
+      };
+    };
+  };
+
   # NixOS-WSL hosts
   den.hosts.x86_64-linux.loophole = {
     wsl.enable = true;

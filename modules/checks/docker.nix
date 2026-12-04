@@ -19,12 +19,7 @@
   pkgs = inputs.nixpkgs.legacyPackages.x86_64-linux;
   vmTest = import ./_vm-test.nix {inherit inputs lib;};
 
-  probe = pkgs.dockerTools.buildImage {
-    name = "probe";
-    tag = "latest";
-    copyToRoot = [pkgs.busybox (pkgs.writeTextDir "www/index.html" "probe")];
-    config.Cmd = ["httpd" "-f" "-p" "8080" "-h" "/www"];
-  };
+  probe = import ./_probe-image.nix pkgs;
   curl = "${pkgs.curl}/bin/curl --silent --fail --max-time 5";
 in {
   den.hosts.x86_64-linux.vm-docker = lib.mkMerge [
