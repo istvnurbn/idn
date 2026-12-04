@@ -16,13 +16,12 @@
   root = "/mnt/data"; # nas-data's folders
 
   # What every share had on the old NAS: hidden dot files, symlinks
-  # followed, new files group-writable and folders setgid
+  # followed (within the share), new files group-writable and folders setgid
   common = {
     browseable = "yes";
     "hide dot files" = "yes";
     "hide special files" = "yes";
     "follow symlinks" = "yes";
-    "wide links" = "yes";
     "create mask" = "0664";
     "force create mode" = "0664";
     "directory mask" = "2775";
@@ -65,8 +64,6 @@ in {
             # Anyone without an account here is the guest
             "map to guest" = "bad user";
             "guest account" = "tango";
-            # Global only (ignored inside a share); wide links need it off
-            "unix extensions" = "no";
 
             # The LAN only: not the tailnet, not Docker's bridges
             interfaces = "lo ${lan}";
