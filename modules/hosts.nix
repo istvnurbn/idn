@@ -49,6 +49,33 @@
     };
   };
 
+  # Home mini PC: NAS, media apps, the TV's Moonlight kiosk (hosts/parallax.nix)
+  den.hosts.x86_64-linux.parallax = let
+    lan = "enp89s0";
+  in {
+    users.steve = {};
+    settings = {
+      parallax = {
+        inherit lan;
+        spare = "enp88s0";
+      };
+      disko-btrfs-impermanence-main = {
+        device = "/dev/disk/by-id/nvme-KINGSTON_OM8PGP4512Q-A0_50026B73828A0217";
+        swapSize = "8G";
+      };
+      disko-btrfs-data.device = "/dev/disk/by-id/ata-Samsung_SSD_870_EVO_4TB_S758NX0Y105147W";
+      tailscale.exitNode = true;
+      samba.interface = lan;
+      alerts = {
+        peer = "semaphore";
+        peerUrl = "https://ittaspajtatanc.hu";
+        # One wildcard certificate covers every app
+        certHosts = ["kresz.ittaspajtatanc.hu"];
+        smart = true;
+      };
+    };
+  };
+
   # NixOS-WSL hosts
   den.hosts.x86_64-linux.loophole = {
     wsl.enable = true;

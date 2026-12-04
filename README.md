@@ -33,6 +33,7 @@ Otherwise, the code is commented generously — partly for you, mostly for the m
 | ----------- | ---------- | -------------------------------------- |
 | `hexley`    | nix-darwin | My everyday MacBookPro18,3             |
 | `loophole`  | NixOS-WSL  | Nix tooling and more on my work laptop |
+| `parallax`  | NixOS      | Home mini PC: NAS, media, TV kiosk     |
 | `semaphore` | NixOS      | Hetzner VPS: headscale, PocketID, web  |
 | `vermilion` | NixOS      | AMD gaming desktop                     |
 
@@ -55,6 +56,7 @@ Run `just` to see the full list.
 - `vm-tailnet`: semaphore's tailnet. A server and a client register with headscale, the client's internet traffic leaves through the server as exit node past Docker's forward deny, the tailnet's resolver comes from headscale's environment, Headplane and atuin answer, and Docker still works after the kernel module lock.
 - `vm-boot-chain`: the encrypted desktop boot on UEFI with Secure Boot and a software TPM. Lanzaboote boots with Secure Boot on, root unlocks at the `hu` console prompt, over initrd SSH and by the TPM, the data disk opens through its keyfile, home-manager comes up, and it hibernates to the swapfile and resumes from the encrypted root.
 - `install-impermanence-root`, `install-impermanence-root-luks` and `install-data`: disko formats each disk layout, the host is installed onto it and booted, and the mounts and `/etc/fstab` must match the layout (one `subvol=` per subvolume mount). The impermanence root is also rebooted once: a file on `/` is gone and its old root sits under `old_roots/`, while persisted paths in `/` and in home, `/etc/machine-id` and `/var/log` keep their content.
+- `vm-samba`: the LAN's shares. Guests write to public and only read media, steve writes to media and torrents, and SMB listens on the LAN interface only.
 - `install-hardlinks`: on the real data-disk layout, a download is hardlinked into the media folders as the services' own users and through a bind mount the way a container sees it.
 - `no-test-keys`: no host trusts one of nixpkgs' snakeoil SSH keys or takes an initrd secret or SSH host key from the Nix store.
 
