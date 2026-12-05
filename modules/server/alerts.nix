@@ -122,9 +122,12 @@
           alert-certs = lib.mkIf (cfg.certHosts != []) (check "certs" "daily" [pkgs.openssl pkgs.coreutils] ''
             # shellcheck disable=SC2043 # one name is a valid list
             for name in ${lib.escapeShellArgs cfg.certHosts}; do
-              if ! echo | timeout 20 openssl s_client -connect "$name:443" -servername "$name" 2>/dev/null |
+              state=/run/alerts/cert-$name
+              if echo | timeout 20 openssl s_client -connect "$name:443" -servername "$name" 2>/dev/null |
                 openssl x509 -noout -checkend 1209600 >/dev/null 2>&1; then
-                pushover "Certificate for $name" "Expires within 14 days, or couldn't be checked"
+                if [[ -e $state ]]; then pushover "Certificate for $name is fine again" && rm "$state"; fi
+              elif [[ ! -e $state ]]; then
+                pushover "Certificate for $name" "Expires within 14 days, or couldn't be checked" && touch "$state"
               fi
             done
           '');

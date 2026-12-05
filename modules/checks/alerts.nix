@@ -2,8 +2,9 @@
 # a watched peer. It asserts that a disk over 85 % sends one alert, not one
 # per run, and one more when it's fine again; that a peer is reported down
 # only after two failed checks, once, and back up when it answers again;
-# and that the credentials come from the secrets files. Certificates and
-# SMART need real TLS and real disks, so they aren't run here.
+# that a certificate that can't be checked alerts once, and once more when
+# it's fine; and that the credentials come from the secrets files. SMART
+# needs real disks, so it isn't run here.
 #
 #   nix build .#checks.x86_64-linux.vm-alerts -L
 {
@@ -36,7 +37,7 @@ in {
   den.hosts.x86_64-linux.vm-alerts = lib.mkMerge [
     (vmTest {
       nodes.client = {
-        networking.firewall.allowedTCPPorts = [8000 8001];
+        networking.firewall.allowedTCPPorts = [443 8000 8001];
         systemd.services = {
           pushover = {
             wantedBy = ["multi-user.target"];
@@ -46,6 +47,11 @@ in {
             wantedBy = ["multi-user.target"];
             script = "exec ${pkgs.python3}/bin/python3 -m http.server 8001 --directory /etc";
           };
+          # Started by the test: TLS with a certificate that has 30 days left
+          tls.script = ''
+            ${pkgs.openssl}/bin/openssl req -x509 -newkey rsa:2048 -nodes -days 30 -subj /CN=client -keyout /tmp/key.pem -out /tmp/cert.pem
+            exec ${pkgs.openssl}/bin/openssl s_server -quiet -accept 443 -cert /tmp/cert.pem -key /tmp/key.pem -www
+          '';
         };
       };
       extraModules = [
@@ -63,7 +69,7 @@ in {
         client.wait_for_open_port(8001)
         machine.wait_for_unit("multi-user.target")
         # The tests start the checks themselves
-        machine.succeed("systemctl stop alert-disk.timer alert-peer.timer")
+        machine.succeed("systemctl stop alert-disk.timer alert-peer.timer alert-certs.timer")
         machine.succeed("install -d -m 700 /run/secrets")
         machine.succeed("printf token-from-file > /run/secrets/pushover-token")
         machine.succeed("printf user-from-file > /run/secrets/pushover-user")
@@ -90,9 +96,23 @@ in {
             client.wait_for_open_port(8001)
             machine.succeed("systemctl start alert-peer")
             assert pushed().count("is back up") == 1, pushed()
+
+        with subtest("a certificate that can't be checked alerts once, then once more when it's fine"):
+            machine.succeed("systemctl start alert-certs")
+            machine.succeed("systemctl start alert-certs")
+            assert pushed().count("Certificate for client\n") == 1, pushed()
+            client.succeed("systemctl start tls")
+            client.wait_for_open_port(443)
+            machine.succeed("systemctl start alert-certs")
+            assert pushed().count("Certificate for client is fine again") == 1, pushed()
       '';
     })
-    {settings.alerts.peerUrl = "http://client:8001/";}
+    {
+      settings.alerts = {
+        peerUrl = "http://client:8001/";
+        certHosts = ["client"];
+      };
+    }
   ];
 
   den.aspects.vm-alerts.includes = [den.aspects.alerts];
