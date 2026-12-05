@@ -55,6 +55,7 @@
       # Services
       docker
       service-users
+      docker-stack
       nas-data
       samba
       alerts
@@ -116,15 +117,11 @@
 
             # Traefik, on the host network (parallax-docker), for the LAN, the
             # tailnet (trusted by the tailscale aspect) and containers that
-            # reach each other's *.kresz names. It runs as svc-proxy, and Docker
-            # gives a non-root container there no capabilities, so ports from
-            # 80 up are unprivileged here. Below 80, sshd's 22 among them, they
-            # stay privileged.
+            # reach each other's *.kresz names
             networking.firewall.interfaces = {
               ${cfg.lan}.allowedTCPPorts = [80 443];
               "br-+".allowedTCPPorts = [443];
             };
-            boot.kernel.sysctl."net.ipv4.ip_unprivileged_port_start" = 80;
 
             services.tailscale.extraSetFlags = [
               # A server keeps its own resolver, so a tailnet DNS problem
@@ -136,31 +133,20 @@
             ];
           }
         ]
-        # What the containers in parallax-docker read, named by role. Until
-        # the host's secrets file exists there is nothing to declare.
+        # What the apps in parallax-docker read, named by role (Traefik's and
+        # Watchtower's are docker-stack's). Until the host's secrets file
+        # exists there is nothing to declare.
         ++ lib.optional hostSecrets.exists {
           sops.secrets =
-            {
-              # Traefik: DNS-01 token (zone-scoped) and the dashboard's htpasswd
-              cloudflare-dns-token.owner = "svc-proxy";
-              traefik-dashboard-users.owner = "svc-proxy";
-              svc-download-db-password.owner = "svc-download-db";
-            }
+            {svc-download-db-password.owner = "svc-download-db";}
             # The dashboard's widget keys, one file each
             // lib.genAttrs (map (app: "svc-dash-keys/${app}") ["sonarr" "radarr" "prowlarr" "bazarr" "plex"]) (_: {owner = "svc-dash";});
-          sops.templates = {
-            # The updater's Pushover URL, read from the file by the container
-            watchtower-url = {
-              content = "pushover://shoutrrr:${config.sops.placeholder.pushover-token}@${config.sops.placeholder.pushover-user}/";
-              owner = "svc-update";
-            };
-            # The torrent UI takes its database password from the environment
-            # only; an env file is read by the compose CLI (steve), not by
-            # the container
-            "qui.env" = {
-              content = "QUI__DATABASE_PASSWORD=${config.sops.placeholder.svc-download-db-password}\n";
-              owner = "steve";
-            };
+          # The torrent UI takes its database password from the environment
+          # only; an env file is read by the compose CLI (steve), not by the
+          # container
+          sops.templates."qui.env" = {
+            content = "QUI__DATABASE_PASSWORD=${config.sops.placeholder.svc-download-db-password}\n";
+            owner = "steve";
           };
         });
   };

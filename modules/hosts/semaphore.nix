@@ -33,6 +33,7 @@
       # Services
       docker
       service-users
+      docker-stack
       alerts
       headscale
       atuin-server
@@ -65,41 +66,28 @@
               routes = [{Gateway = "fe80::1";}];
             };
 
-            # Traefik, on the host network (semaphore-docker). It runs as
-            # svc-proxy, and Docker gives a non-root container there no
-            # capabilities, so ports from 80 up are unprivileged here. Below
-            # 80, sshd's 22 among them, they stay privileged.
+            # Traefik, on the host network (semaphore-docker)
             networking.firewall.allowedTCPPorts = [80 443];
-            boot.kernel.sysctl."net.ipv4.ip_unprivileged_port_start" = 80;
 
             # A server keeps its own resolver, so a tailnet DNS problem can't
             # take its name resolution down with it
             services.tailscale.extraSetFlags = ["--accept-dns=false"];
           }
         ]
-        # What the containers in semaphore-docker read, named by role. Until
-        # the host's secrets file exists there is nothing to declare.
+        # What the apps in semaphore-docker read, named by role (Traefik's and
+        # Watchtower's are docker-stack's). Until the host's secrets file
+        # exists there is nothing to declare.
         ++ lib.optional hostSecrets.exists {
           sops.secrets = {
-            # Traefik: DNS-01 token (zone-scoped) and the dashboard's htpasswd
-            cloudflare-dns-token.owner = "svc-proxy";
-            traefik-dashboard-users.owner = "svc-proxy";
             svc-id-encryption-key.owner = "svc-id";
             svc-budget-oidc-secret.owner = "svc-budget";
             svc-app-admin-token = {};
           };
-          sops.templates = {
-            # The updater's Pushover URL, read from the file by the container
-            watchtower-url = {
-              content = "pushover://shoutrrr:${config.sops.placeholder.pushover-token}@${config.sops.placeholder.pushover-user}/";
-              owner = "svc-update";
-            };
-            # STS takes its token from the environment only; an env file is
-            # read by the compose CLI (steve), not by the container
-            "sts.env" = {
-              content = "ADMIN_TOKEN=${config.sops.placeholder.svc-app-admin-token}\n";
-              owner = "steve";
-            };
+          # STS takes its token from the environment only; an env file is
+          # read by the compose CLI (steve), not by the container
+          sops.templates."sts.env" = {
+            content = "ADMIN_TOKEN=${config.sops.placeholder.svc-app-admin-token}\n";
+            owner = "steve";
           };
         });
 
