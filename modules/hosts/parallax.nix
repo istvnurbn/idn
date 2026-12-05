@@ -142,24 +142,12 @@
           sops.secrets =
             {
               # Traefik: DNS-01 token (zone-scoped) and the dashboard's htpasswd
-              cloudflare-dns-token = {
-                sopsFile = hostSecrets.file;
-                owner = "svc-proxy";
-              };
-              traefik-dashboard-users = {
-                sopsFile = hostSecrets.file;
-                owner = "svc-proxy";
-              };
-              svc-download-db-password = {
-                sopsFile = hostSecrets.file;
-                owner = "svc-download-db";
-              };
+              cloudflare-dns-token.owner = "svc-proxy";
+              traefik-dashboard-users.owner = "svc-proxy";
+              svc-download-db-password.owner = "svc-download-db";
             }
             # The dashboard's widget keys, one file each
-            // lib.genAttrs (map (app: "svc-dash-keys/${app}") ["sonarr" "radarr" "prowlarr" "bazarr" "plex"]) (_: {
-              sopsFile = hostSecrets.file;
-              owner = "svc-dash";
-            });
+            // lib.genAttrs (map (app: "svc-dash-keys/${app}") ["sonarr" "radarr" "prowlarr" "bazarr" "plex"]) (_: {owner = "svc-dash";});
           sops.templates = {
             # The updater's Pushover URL, read from the file by the container
             watchtower-url = {

@@ -14,10 +14,18 @@ in {
   };
 
   den.aspects.sops = {
-    nixos = {host, ...}: {
+    nixos = {
+      host,
+      lib,
+      ...
+    }: let
+      hostSecrets = import ./_host-secrets.nix host;
+    in {
       imports = [inputs.sops-nix.nixosModules.sops];
 
       sops = {
+        # A host's own secrets come from secrets/<host>.yaml, once it exists
+        defaultSopsFile = lib.mkIf hostSecrets.exists hostSecrets.file;
         # Impermanent hosts read the key from /persist: password secrets are
         # decrypted before impermanence binds it into /etc/ssh.
         age.sshKeyFile = persistPath host "/etc/ssh/ssh_host_ed25519_key";

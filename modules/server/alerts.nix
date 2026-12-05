@@ -147,8 +147,8 @@
       # Until the host's secrets file exists there is nothing to send with
       // lib.optionalAttrs hostSecrets.exists {
         sops.secrets = {
-          pushover-token.sopsFile = hostSecrets.file;
-          pushover-user.sopsFile = hostSecrets.file;
+          pushover-token = {};
+          pushover-user = {};
         };
       };
   };

@@ -82,23 +82,11 @@
         ++ lib.optional hostSecrets.exists {
           sops.secrets = {
             # Traefik: DNS-01 token (zone-scoped) and the dashboard's htpasswd
-            cloudflare-dns-token = {
-              sopsFile = hostSecrets.file;
-              owner = "svc-proxy";
-            };
-            traefik-dashboard-users = {
-              sopsFile = hostSecrets.file;
-              owner = "svc-proxy";
-            };
-            svc-id-encryption-key = {
-              sopsFile = hostSecrets.file;
-              owner = "svc-id";
-            };
-            svc-budget-oidc-secret = {
-              sopsFile = hostSecrets.file;
-              owner = "svc-budget";
-            };
-            svc-app-admin-token.sopsFile = hostSecrets.file;
+            cloudflare-dns-token.owner = "svc-proxy";
+            traefik-dashboard-users.owner = "svc-proxy";
+            svc-id-encryption-key.owner = "svc-id";
+            svc-budget-oidc-secret.owner = "svc-budget";
+            svc-app-admin-token = {};
           };
           sops.templates = {
             # The updater's Pushover URL, read from the file by the container

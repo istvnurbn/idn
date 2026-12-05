@@ -128,7 +128,6 @@ in {
         # Until the host's secrets file exists there is nothing to declare
         ++ lib.optional hostSecrets.exists {
           sops.secrets = lib.genAttrs secrets (_: {
-            sopsFile = hostSecrets.file;
             owner = "headscale";
             restartUnits = ["headscale.service" "headplane.service"];
           });
