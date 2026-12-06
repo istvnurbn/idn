@@ -12,8 +12,8 @@
   ...
 }: {
   den.aspects.docker-stack = {
-    # svc-proxy and svc-update
-    includes = [den.aspects.service-users];
+    # svc-proxy and svc-update, and the Pushover keys Watchtower sends with
+    includes = with den.aspects; [service-users alerts];
 
     nixos = {
       config,
