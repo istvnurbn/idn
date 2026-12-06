@@ -7,8 +7,8 @@
   lib,
   ...
 }: {
-  # The stable release every stable input tracks (also nix/wsl.nix and
-  # nix/nix-darwin.nix). `just bump-stable <version>` rewrites the line below.
+  # The stable release every stable input tracks (also nix/wsl.nix).
+  # `just bump-stable <version>` rewrites the line below.
   # Not stateVersion: that records each host's install release (dendritic.nix).
   options.idn.stableRelease = lib.mkOption {
     type = lib.types.str;
@@ -30,7 +30,7 @@
         url = "github:nix-community/home-manager/release-${config.idn.stableRelease}";
         inputs.nixpkgs.follows = "nixpkgs";
       };
-      # Home Manager for hosts built from nixpkgs-unstable (vermilion, hosts.nix)
+      # Home Manager for hosts built from nixpkgs-unstable (vermilion, hexley; hosts.nix)
       home-manager-unstable = {
         url = "github:nix-community/home-manager";
         inputs.nixpkgs.follows = "nixpkgs-unstable";

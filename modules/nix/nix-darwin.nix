@@ -1,7 +1,9 @@
-{config, ...}: {
+{
+  # master, on nixpkgs-unstable: hexley, the only Mac, runs unstable
+  # (hosts.nix). nix-darwin's release branches refuse any other nixpkgs release.
   flake-file.inputs.darwin = {
-    url = "github:nix-darwin/nix-darwin/nix-darwin-${config.idn.stableRelease}";
-    inputs.nixpkgs.follows = "nixpkgs";
+    url = "github:nix-darwin/nix-darwin";
+    inputs.nixpkgs.follows = "nixpkgs-unstable";
   };
 
   # darwin-rebuild and the other darwin-* tools come with nix-darwin (system.tools)

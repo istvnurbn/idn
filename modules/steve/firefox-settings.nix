@@ -4,7 +4,9 @@
     nur = {
       url = "github:nix-community/NUR";
       inputs = {
-        nixpkgs.follows = "nixpkgs";
+        # The add-ons build with this nixpkgs: unstable, like the hosts that
+        # have firefox (vermilion, hexley)
+        nixpkgs.follows = "nixpkgs-unstable";
         flake-parts.follows = "flake-parts";
       };
     };

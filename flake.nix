@@ -16,8 +16,8 @@
       inputs.home-manager.follows = "";
     };
     darwin = {
-      url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
-      inputs.nixpkgs.follows = "nixpkgs";
+      url = "github:nix-darwin/nix-darwin";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
     den.url = "github:denful/den/9bdfbc2123a96c1a96ffd2e76241d321741e0dc8";
     disko = {
@@ -43,7 +43,7 @@
     helium = {
       url = "github:schembriaiden/helium-browser-nix-flake";
       inputs = {
-        nixpkgs.follows = "nixpkgs";
+        nixpkgs.follows = "nixpkgs-unstable";
         utils.follows = "flake-utils";
       };
     };
@@ -106,7 +106,7 @@
       url = "github:nix-community/NUR";
       inputs = {
         flake-parts.follows = "flake-parts";
-        nixpkgs.follows = "nixpkgs";
+        nixpkgs.follows = "nixpkgs-unstable";
       };
     };
     openlogi = {

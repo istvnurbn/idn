@@ -2,7 +2,9 @@
   flake-file.inputs = {
     helium = {
       url = "github:schembriaiden/helium-browser-nix-flake";
-      inputs.nixpkgs.follows = "nixpkgs";
+      # The overlay hands over the flake's own build, made with this nixpkgs:
+      # unstable, like the hosts that have helium (vermilion, hexley)
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
       inputs.utils.follows = "flake-utils";
     };
   };

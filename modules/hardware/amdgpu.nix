@@ -26,7 +26,7 @@
       environment = {
         systemPackages = with pkgs; [
           amdgpu_top
-          nvtopPackages.amd
+          nvtop
         ];
         sessionVariables = {
           # radv 26.1 on RDNA4: non-conformance notice is expected, not a bug

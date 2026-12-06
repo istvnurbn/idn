@@ -63,7 +63,7 @@
         coreutils
         gnutar # macOS tar fails me sometimes
         nano
-        unstable.pure-prompt # see nixos above
+        pure-prompt # hexley runs unstable; see nixos above
       ];
     };
 
