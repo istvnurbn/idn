@@ -12,11 +12,7 @@
       bluetooth
     ];
 
-    nixos = {
-      lib,
-      pkgs,
-      ...
-    }: let
+    nixos = {pkgs, ...}: let
       # Qt's built-in KMS cursor is a 32px image that ignores QT_SCALE_FACTOR.
       # Build a scaled copy of Qt's own cursor atlas (2 -> 64px, 3 -> 96px).
       cursorScale = 2;
@@ -36,28 +32,6 @@
             '.image = $img | .hotSpots |= map(map(. * $s))' \
             ${qtCursorFile "cursor.json" "sha256-9UQ6g1c/Db6DjJbC7jY04dbrCCQZd4iZIA6gnMFlWVo="} > $out/cursor.json
         '';
-
-      # SDL before 3.4.20 crashes when an audio device vanishes right before
-      # SDL's audio is shut down: Moonlight's first stream after boot
-      # segfaults. Until nixpkgs has 3.4.20, Moonlight gets that version.
-      sdl3Fixed = pkgs.sdl3.overrideAttrs {
-        version = "3.4.20";
-        src = pkgs.fetchFromGitHub {
-          owner = "libsdl-org";
-          repo = "SDL";
-          tag = "release-3.4.20";
-          hash = "sha256-4BzkSQg2LkfMw0+Q66sKncA1vF7td7ulYN8MExWPfls=";
-        };
-      };
-      sdl2Fixed = pkgs.sdl2-compat.override {sdl3 = sdl3Fixed;};
-      moonlight =
-        if lib.versionOlder pkgs.sdl3.version "3.4.20"
-        then
-          pkgs.moonlight-qt.override {
-            SDL2 = sdl2Fixed;
-            SDL2_ttf = pkgs.SDL2_ttf.override {SDL2 = sdl2Fixed;};
-          }
-        else pkgs.moonlight-qt;
     in {
       # server-base turns fontconfig off; Qt needs it to draw text
       fonts.fontconfig.enable = true;
@@ -78,8 +52,8 @@
       services.udev.packages = [pkgs.game-devices-udev-rules];
 
       # Start PipeWire at login instead of on first use, so the audio devices
-      # are ready before Moonlight first opens audio (the race behind the
-      # crash above)
+      # are ready before Moonlight first opens audio. (That race crashed
+      # Moonlight's first stream after boot on SDL before 3.4.20.)
       systemd.user.services = {
         pipewire.wantedBy = ["default.target"];
         pipewire-pulse.wantedBy = ["default.target"];
@@ -123,7 +97,7 @@
           SDL_JOYSTICK_DISABLE_UDEV = "1";
         };
         serviceConfig = {
-          ExecStart = "${moonlight}/bin/moonlight";
+          ExecStart = "${pkgs.moonlight-qt}/bin/moonlight";
           User = "moonlight";
           # Full login session on seat0: device access, XDG_RUNTIME_DIR, PipeWire
           PAMName = "login";
