@@ -24,6 +24,7 @@
       helium
       tor
       media
+      office
       claude
     ];
 

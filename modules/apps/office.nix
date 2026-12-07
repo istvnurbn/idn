@@ -13,6 +13,13 @@
       ];
     };
 
+    # The cask bundles its own spelling and hyphenation dictionaries
+    darwin = {
+      homebrew.casks = [
+        "libreoffice"
+      ];
+    };
+
     persistHome = {
       directories = [
         ".config/libreoffice"
