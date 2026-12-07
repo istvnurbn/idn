@@ -1,4 +1,28 @@
-{den, ...}: {
+{
+  den,
+  lib,
+  ...
+}: let
+  # Fleet hosts that publish a host key, from the ssh-roster pipe: the same
+  # set for NixOS (services.openssh) and nix-darwin (programs.ssh), so hexley
+  # trusts the fleet's host keys too.
+  knownHosts = ssh-keys:
+    lib.listToAttrs (map (e:
+      lib.nameValuePair e.source.host.name {
+        publicKey = e.value.host;
+        # .tail: the MagicDNS name, for ssh over the tailnet (headscale's
+        # baseDomain in hosts.nix). No 100.64.x addresses: headscale hands
+        # those out, and the repo doesn't know them.
+        extraHostNames = [
+          "${e.source.host.name}.local"
+          "${e.source.host.name}.tail.ittaspajtatanc.hu"
+        ];
+      }) (lib.filter (e: e.value ? host) ssh-keys))
+    // {
+      # Avoid a TOFU prompt on the first SSH-based git clone from a fresh host.
+      "github.com".publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl";
+    };
+in {
   # Each host aspect publishes its own keys under `ssh-keys`:
   #   ssh-keys.host = "<host public key>";             (optional)
   #   ssh-keys.users.<name> = "<that user's key on this host>";
@@ -46,17 +70,7 @@
         # Only trust the root-managed authorized_keys.d (populated declaratively below)
         authorizedKeysFiles = lib.mkForce ["/etc/ssh/authorized_keys.d/%u"];
 
-        # Fleet hosts that publish a host key, from the ssh-roster pipe
-        knownHosts =
-          lib.listToAttrs (map (e:
-            lib.nameValuePair e.source.host.name {
-              publicKey = e.value.host;
-              extraHostNames = ["${e.source.host.name}.local"];
-            }) (lib.filter (e: e.value ? host) ssh-keys))
-          // {
-            # Avoid a TOFU prompt on the first SSH-based git clone from a fresh host.
-            "github.com".publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl";
-          };
+        knownHosts = knownHosts ssh-keys;
       };
 
       # This user's key from every host in the fleet
@@ -64,10 +78,15 @@
         lib.concatMap (e: lib.toList (e.value.users.${user.name} or [])) ssh-keys;
     };
 
-    darwin = {pkgs, ...}: {
+    darwin = {
+      pkgs,
+      ssh-keys,
+      ...
+    }: {
       environment.systemPackages = with pkgs; [
         openssh
       ];
+      programs.ssh.knownHosts = knownHosts ssh-keys;
     };
 
     # Only the host keys: NixOS rewrites the rest of /etc/ssh on every boot,
