@@ -43,9 +43,8 @@
         domain = "headscale.ittaspajtatanc.hu";
         baseDomain = "tail.ittaspajtatanc.hu";
         issuer = "https://id.ittaspajtatanc.hu";
-        # PocketID's client IDs, once the two clients exist there (MIGRATION.md)
-        headscaleClientId = null;
-        headplaneClientId = null;
+        headscaleClientId = "53fcf50f-f7fb-4911-a600-cde6a0d33d37";
+        headplaneClientId = "c42e12bb-855b-4a31-8ad1-4d35ae59bd82";
       };
       alerts = {
         peer = "parallax";
