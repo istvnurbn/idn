@@ -40,6 +40,9 @@ in {
       # Decrypts with the SSH host key that openssh generates and persists
       den.aspects.openssh
 
+      # Atuin's key for the synced shell history (steve/atuin-key.nix)
+      den.aspects.atuin-key
+
       ({user, ...}: {
         nixos = {config, ...}: {
           sops.secrets."${user.userName}-password" = {
