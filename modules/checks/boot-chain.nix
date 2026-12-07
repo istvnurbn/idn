@@ -48,11 +48,15 @@
 
     config = {
       virtualisation = {
+        # No host folders: on 26.11 they are virtio-fs, which can't hibernate
+        # ("virtio-fs: suspend/resume not yet supported"), so the hibernate
+        # below fails and the VM never powers off. The script copies nothing
+        # through them.
+        sharedDirectories = lib.mkForce {};
         useBootLoader = true;
         useEFIBoot = true;
-        useSecureBoot = true;
-        # Secure Boot, and the TPM support that measures it into PCR 7:
-        # qemu-vm.nix's default OVMF has neither
+        # Secure Boot is always on in 26.11's OVMF; OVMFFull adds the TPM
+        # support that measures it into PCR 7
         efi.OVMF = pkgs.OVMFFull.fd;
         tpm.enable = true;
         # The encrypted root starts empty, so the store comes from an image

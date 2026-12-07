@@ -14,7 +14,7 @@
     type = lib.types.str;
     description = "NixOS release the stable inputs track";
   };
-  config.idn.stableRelease = "26.05";
+  config.idn.stableRelease = "26.11";
 
   config.flake-file = {
     inputs = {

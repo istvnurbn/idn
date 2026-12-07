@@ -124,7 +124,7 @@ in {
         interface = lan;
       };
 
-      services.avahi.allowInterfaces = [lan];
+      services.avahi.settings.server.allow-interfaces = [lan];
 
       networking.firewall.interfaces.${lan} = {
         # SMB, and wsdd's metadata over HTTP

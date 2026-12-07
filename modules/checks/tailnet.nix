@@ -138,8 +138,10 @@ in {
 
           # What sops renders into headscale.env on the real host
           systemd.services.headscale.environment.HEADSCALE_DNS_NAMESERVERS_GLOBAL = "192.0.2.53";
+          # A path string, not the derivation: 26.11's Headplane module
+          # recurses into its settings, and into a derivation's stdenv
           services.headplane.settings.server.cookie_secret_path =
-            lib.mkForce (pkgs.writeText "cookie-secret" "01234567890123456789012345678901");
+            lib.mkForce "${pkgs.writeText "cookie-secret" "01234567890123456789012345678901"}";
         })
       ];
 
