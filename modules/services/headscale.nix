@@ -11,11 +11,7 @@
 # The policy lives in the database: Headplane edits who may use the exit
 # nodes and routes, with no rebuild. Clients get MagicDNS names under
 # <baseDomain> and NextDNS as their resolver.
-{
-  den,
-  lib,
-  ...
-}: let
+{lib, ...}: let
   inherit (lib) mkOption types;
   optionalStr = description:
     mkOption {
@@ -25,9 +21,6 @@
     };
 in {
   den.aspects.headscale = {
-    # pkgs.unstable, for headscale's package below
-    includes = [den.aspects.unstable];
-
     settings = {
       domain = mkOption {
         type = types.str;
@@ -70,12 +63,6 @@ in {
               # 127.0.0.1:8080. Metrics stay on 127.0.0.1:9090, and the remote
               # gRPC API is off (it needs TLS or grpc_allow_insecure).
               enable = true;
-              # 0.29.8 sends each peer its own capability version (#3724). With
-              # 0.29.7, a Tailscale 1.106+ client sees every peer as 1.106 and
-              # sends hybrid post-quantum handshakes that older peers (1.104)
-              # drop: no tunnel. shortcut: unstable's headscale; drop this once
-              # the stable release ships 0.29.8 or newer.
-              package = pkgs.unstable.headscale;
               settings = {
                 server_url = "https://${cfg.domain}";
                 policy.mode = "database";

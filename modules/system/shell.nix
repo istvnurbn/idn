@@ -1,8 +1,5 @@
-{den, ...}: {
+{
   den.aspects.shell = {
-    # pkgs.unstable comes from the unstable aspect
-    includes = [den.aspects.unstable];
-
     os = {pkgs, ...}: {
       # Configure zsh as an interactive shell
       programs.zsh = {
@@ -31,6 +28,9 @@
         xdg-utils
         zoxide
 
+        # Pure 1.28+ for prompt_pure_precustom, which ~/.zshrc uses
+        pure-prompt
+
         # zsh plugins; ~/.zshrc loads them from /run/current-system/sw
         zsh-autosuggestions
         zsh-completions
@@ -42,28 +42,11 @@
       environment.pathsToLink = ["/share/fzf-tab"];
     };
 
-    # Pure 1.28+ for prompt_pure_precustom, which ~/.zshrc uses. Stable NixOS
-    # hosts (loophole) fall back to unstable's until their pkgs has it.
-    nixos = {
-      lib,
-      pkgs,
-      ...
-    }: {
-      environment.systemPackages = [
-        (
-          if lib.versionAtLeast pkgs.pure-prompt.version "1.28"
-          then pkgs.pure-prompt
-          else pkgs.unstable.pure-prompt
-        )
-      ];
-    };
-
     darwin = {pkgs, ...}: {
       environment.systemPackages = with pkgs; [
         coreutils
         gnutar # macOS tar fails me sometimes
         nano
-        pure-prompt # hexley runs unstable; see nixos above
       ];
     };
 
