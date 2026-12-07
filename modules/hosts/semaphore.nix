@@ -39,8 +39,7 @@
       atuin-server
     ];
 
-    # ssh-keys.host: semaphore's host key, published to the fleet once it's
-    # installed (MIGRATION.md)
+    ssh-keys.host = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKMLR0A0CZhXwfR2I5b/4ApMRkcjJg7QDVLjDjJ35GBn";
 
     nixos = {
       config,

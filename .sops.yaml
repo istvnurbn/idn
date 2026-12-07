@@ -7,7 +7,12 @@ keys:
   - &emergency age15jpljykjhqgkp5tk7aek6rgzyxr0k7te953nj9jganc6edpcu9xszpzjpl
   # Hosts: /etc/ssh/ssh_host_ed25519_key.pub
   - &vermilion ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIfJ4iMClvTaqIYrMZNdro5oGSLk8LYG8awsuZyez7O5
+  - &semaphore ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKMLR0A0CZhXwfR2I5b/4ApMRkcjJg7QDVLjDjJ35GBn
 creation_rules:
   - path_regex: ^secrets/shared\.yaml$
     key_groups:
-      - age: [*steve-hexley, *steve-vermilion, *emergency, *vermilion]
+      - age:
+          [*steve-hexley, *steve-vermilion, *emergency, *vermilion, *semaphore]
+  - path_regex: ^secrets/semaphore\.yaml$
+    key_groups:
+      - age: [*steve-hexley, *steve-vermilion, *emergency, *semaphore]
