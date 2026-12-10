@@ -61,8 +61,6 @@ in {
           # IPv6 ranges)
           PerSourcePenaltyExemptList = "100.64.0.0/10,fd7a:115c:a1e0::/48";
           X11Forwarding = false;
-          # Skip slow/unreliable reverse-DNS lookups on connect
-          UseDns = false;
           # Unbind stale forwarded sockets (e.g. gpg-agent) before rebinding
           StreamLocalBindUnlink = true;
         };

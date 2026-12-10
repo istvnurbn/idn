@@ -9,6 +9,8 @@
   den.aspects.moonlight-kiosk = {
     includes = with den.aspects; [
       audio
+      # mDNS, so Moonlight finds the gaming PC by itself
+      avahi
       bluetooth
     ];
 
@@ -122,9 +124,6 @@
         mouse:*
          MOUSE_DPI=500
       '';
-
-      # Let mDNS replies in, so Moonlight finds the gaming PC by itself
-      networking.firewall.allowedUDPPorts = [5353];
 
       # vainfo, to check hardware decoding
       environment.systemPackages = [pkgs.libva-utils];
