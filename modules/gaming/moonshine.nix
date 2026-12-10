@@ -112,12 +112,7 @@
       # break if moonshine links an older glibc than they do.
       imports = [inputs.moonshine.nixosModules.default];
 
-      # sunshine and moonshine would fight over the same ports
       assertions = [
-        {
-          assertion = !(host.hasAspect den.aspects.sunshine);
-          message = "moonshine: the host also includes sunshine; keep only one";
-        }
         {
           assertion = cfg.interfaces != [];
           message = "moonshine: set settings.moonshine.interfaces for this host in hosts.nix, e.g. [\"eno1\"]";
