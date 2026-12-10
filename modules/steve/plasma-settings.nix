@@ -100,6 +100,8 @@
                   "org.kde.plasma.bluetooth"
                   "org.kde.plasma.networkmanagement"
                   "org.kde.plasma.battery"
+                  # Disks & Devices: hidden until a removable drive is plugged in, so not in shown.
+                  "org.kde.plasma.devicenotifier"
                   "org.kde.plasma.notifications"
                 ];
               };
