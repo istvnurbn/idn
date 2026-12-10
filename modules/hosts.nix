@@ -1,5 +1,4 @@
 {inputs, ...}: {
-  # macOS hosts
   den.hosts.aarch64-darwin.hexley = {
     # nixpkgs-unstable through the darwin input (nix/nix-darwin.nix), Home
     # Manager to match.
@@ -7,7 +6,6 @@
     users.steve = {};
   };
 
-  # NixOS hosts
   den.hosts.x86_64-linux.vermilion = {
     # Built from nixpkgs-unstable (Nyx's pin), Home Manager to match. So is
     # hexley; every other host stays on stable. stateVersion is unaffected
@@ -81,7 +79,6 @@
     };
   };
 
-  # NixOS-WSL hosts
   den.hosts.x86_64-linux.loophole = {
     wsl.enable = true;
     users.steve = {};

@@ -15,7 +15,6 @@
   keys = import "${pkgs.path}/nixos/tests/ssh-keys.nix" pkgs;
   vmTest = import ./_vm-test.nix {inherit inputs lib;};
 
-  # The client's key, next to the real ones, for every user sshd lets in
   clientKey = {config, ...}: {
     users.users = lib.genAttrs config.services.openssh.settings.AllowUsers (_: {
       openssh.authorizedKeys.keys = [keys.snakeOilEd25519PublicKey];
@@ -70,8 +69,6 @@
       '';
     };
 
-  # What every server shares: the planned server base, which is server-base
-  # plus the common aspects except devel. No real server host exists yet.
   shared = with den.aspects; [server-base nix sudo openssh shell deploy-safety];
 in {
   den.hosts.x86_64-linux.vm-server = serverTest {lockedModules = false;};

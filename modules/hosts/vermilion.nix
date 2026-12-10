@@ -1,7 +1,6 @@
 {den, ...}: {
   den.aspects.vermilion = {
     includes = with den.aspects; [
-      # Hardware
       firmware
       amdcpu
       amdgpu
@@ -15,13 +14,11 @@
       disko-btrfs-impermanence-main
       disko-btrfs-data
 
-      # System
       boot
       impermanence
       sops
       deploy-safety
 
-      # Base
       nix
       chaotic
       networking
@@ -32,11 +29,9 @@
       shell
       tailscale
 
-      # Misc. shell
       devel
       media-cli
 
-      # Desktop
       plymouth
       plasma
       fonts
@@ -49,11 +44,9 @@
       media
       claude
 
-      # Gaming
       gaming-base
       steam
       faugus
-      # sunshine
       moonshine
 
       # nixos-rebuild build-vm / .#…vermilion.config.system.build.vm logs in
@@ -84,13 +77,12 @@
         ];
       };
 
-      # Wire gamescope through the host
       programs.gamescope.package = pkgs.gamescope_git;
 
       services.hardware.openrgb.motherboard = "amd";
 
-      # GPU index/PCI address specific to this machine's hardware layout.
-      # See hardware/amdgpu.nix and gaming/moonshine.nix.
+      # GPU index specific to this machine's hardware layout.
+      # See hardware/amdgpu.nix.
       programs.gamemode.settings.gpu.gpu_device = 1;
 
       # Only the VM (nixos-rebuild build-vm, …config.system.build.vm) gets

@@ -11,6 +11,7 @@
       inputs',
       ...
     }: {
+      # TODO(NC-17): waits for gamemode#575 to reach nixpkgs.
       # shortcut: carries the unmerged fix for gamemode's exit-hook abort (a bwrap core
       # dump per Faugus game exit, FeralInteractive/gamemode#575). Delete it once
       # nixpkgs' gamemode includes the fix; the patch stops applying then.

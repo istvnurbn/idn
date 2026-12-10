@@ -5,7 +5,6 @@
     policies = {
       EnterprisePoliciesEnabled = true;
 
-      # Features
       DisableDeveloperTools = false;
       DisableFeedbackCommands = true;
       EncryptedMediaExtensions = true;
@@ -16,7 +15,6 @@
       DisablePocket = true;
       DisableTelemetry = true;
 
-      # UI and Behavior
       DontCheckDefaultBrowser = true;
       FirefoxHome = {
         SponsoredStories = false;
@@ -28,7 +26,6 @@
       };
       NoDefaultBookmarks = true;
 
-      # Additional search engines
       SearchEngines = {
         PreventInstalls = false;
         Remove = [

@@ -9,7 +9,6 @@
   };
 
   config.idn.nixpkgsConfig = {
-    # Allow non-free packages
     allowUnfree = true;
   };
 }

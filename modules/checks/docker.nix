@@ -34,6 +34,8 @@ in {
           '';
         };
       };
+      # TODO(NC-28): give the test VMs a btrfs /var/lib/docker, or set this once in
+      # _vm-test.nix (tailnet.nix repeats it).
       # The aspect's btrfs storage driver needs a btrfs /var/lib/docker; the
       # VM's disk is ext4
       extraModules = [{virtualisation.docker.storageDriver = lib.mkForce "overlay2";}];
@@ -59,10 +61,8 @@ in {
             machine.succeed(f"{run} --name open -p 0.0.0.0:8082:8080 probe:latest")
             machine.wait_until_succeeds("${curl} http://127.0.0.1:8082")
             client.fail("${curl} http://${host}:8082")
-            # Without the rules, Docker's NAT lets it through...
             machine.succeed("iptables -w -F DOCKER-USER")
             client.wait_until_succeeds("${curl} http://${host}:8082", timeout=30)
-            # ...and a firewall reload puts them back
             machine.succeed("systemctl reload firewall")
             client.wait_until_fails("${curl} http://${host}:8082", timeout=30)
 

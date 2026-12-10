@@ -6,8 +6,8 @@
         openFirewall = true;
         nssmdns4 = true;
       }
-      # Unstable (vermilion) moved publish.* into settings and warns on the old
-      # names; 26.05 has no settings option, so stable keeps publish.*
+      # TODO(NC-27): every release iDN runs has services.avahi.settings; set
+      # settings.publish unconditionally and drop this fallback.
       // (
         if options.services.avahi ? settings
         then {

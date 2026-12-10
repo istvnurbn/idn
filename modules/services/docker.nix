@@ -50,7 +50,6 @@
         '';
       };
 
-      # dtop to monitor docker
       environment.systemPackages = [inputs'.dtop.packages.default];
     };
 
@@ -61,7 +60,8 @@
       ];
     };
 
-    # NOTE: docker group is root-equivalent; revisit if a host ever gains a second user
+    # TODO(NC-27): the docker group is root-equivalent; give it to a named admin
+    # user, not to every user.
     provides.to-users = {user, ...}: {
       nixos.users.users.${user.name}.extraGroups = ["docker"];
     };

@@ -8,12 +8,10 @@
 {den, ...}: {
   den.aspects.semaphore = {
     includes = with den.aspects; [
-      # Hardware
       qemu-guest
       # Disk id and swap size are settings in hosts.nix
       disko-btrfs-impermanence-main
 
-      # System
       boot
       impermanence
       luks
@@ -21,7 +19,6 @@
       sops
       deploy-safety
 
-      # Base
       nix
       server-base
       server-internet-facing
@@ -30,7 +27,6 @@
       shell
       tailscale
 
-      # Services
       docker
       service-users
       docker-stack
@@ -74,8 +70,7 @@
           }
         ]
         # What the apps in semaphore-docker read, named by role (Traefik's and
-        # Watchtower's are docker-stack's). Until the host's secrets file
-        # exists there is nothing to declare.
+        # Watchtower's are docker-stack's).
         ++ lib.optional hostSecrets.exists {
           sops.secrets = {
             svc-id-encryption-key.owner = "svc-id";

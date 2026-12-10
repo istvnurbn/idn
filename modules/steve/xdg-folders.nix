@@ -8,11 +8,9 @@
         publicShare = null;
         templates = null;
       };
-      # Creating a temp directory
       home.file."temp/.create".text = "";
     };
 
-    # The folders created above must survive the root wipe
     persistHome = {
       directories = [
         "Desktop"

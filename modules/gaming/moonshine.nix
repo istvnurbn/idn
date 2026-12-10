@@ -41,7 +41,6 @@
     }: let
       cfg = host.settings.moonshine;
 
-      # Launchers are only offered for the ones the host has
       hasSteam = host.hasAspect den.aspects.steam;
       hasFaugus = host.hasAspect den.aspects.faugus;
 
@@ -60,7 +59,6 @@
         text = ''
           pgrep -x steam >/dev/null || exit 0
 
-          # Ask nicely, then escalate: SIGTERM, and SIGKILL 5s later
           ${steam} -shutdown >/dev/null 2>&1 || true
           timeout 30 pidwait -x steam || true
           pgrep -x steam >/dev/null || exit 0
@@ -101,10 +99,10 @@
         '';
       });
 
-      # Shared by the Big Picture app and the Steam scanner. Never wrap Steam
-      # (or Faugus) in gamemoderun or scb here: the launch options already do
-      # (`gamemoderun scb -- %command%`; Faugus: GameMode + `scb --`), and
-      # gamemoderun's LD_PRELOAD on Steam can stop the session (TIPS.md).
+      # Never wrap Steam (or Faugus) in gamemoderun or scb here: the launch
+      # options already do (`gamemoderun scb -- %command%`; Faugus: GameMode
+      # + `scb --`), and gamemoderun's LD_PRELOAD on Steam can stop the
+      # session (TIPS.md).
       steamSession = {
         pre_command = [[steamStop]];
       };
@@ -150,8 +148,9 @@
       services.moonshine = {
         enable = true;
 
-        # The user whose applications you want to stream.
         user = user.name;
+        # TODO(NC-28): declare steve's uid once (steve.nix) and drop this option, so
+        # upstream derives it.
         # Locates /run/user/<uid>. Upstream derives it from users.users.<user>.uid,
         # which we leave allocated; first normal user gets 1000 (`id -u`).
         uid = 1000;
@@ -186,6 +185,8 @@
 
           # The HTTP port takes a pairing PIN from any address, so any device on
           # an opened interface could pair itself. Set true, switch, pair, set back.
+          # TODO(NC-27): an upstream PR giving [webserver]'s fields serde defaults,
+          # then set only enable_pairing here.
           # A [webserver] table must be whole (only enable_pairing has a default
           # of its own), so the rest are upstream's defaults.
           webserver = {

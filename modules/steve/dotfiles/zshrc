@@ -8,7 +8,6 @@ ZCOMPDUMP=${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompdump-${${:-"/run/current-syst
 [[ -e $ZCOMPDUMP ]] || { mkdir -p ${ZCOMPDUMP:h} && rm -f ${ZCOMPDUMP:h}/zcompdump*(N) }
 autoload -Uz compinit && compinit -C -i -d $ZCOMPDUMP
 
-# prompt: Pure
 autoload -Uz promptinit && promptinit && prompt pure
 
 zstyle ':prompt:pure:git:stash' show yes
@@ -22,7 +21,6 @@ nix() {
 }
 [[ -n $NIX_SHELL_CUE ]] && prompt_pure_precustom() { psvar[22]='[nix shell]'; }
 
-# keybindings
 bindkey -e                       # zsh picks vi mode if $EDITOR/$VISUAL contains "vi"
 bindkey '^A' backward-word       # your remap (default: beginning-of-line)
 bindkey '^E' forward-word        # also accepts an autosuggestion word by word
@@ -35,7 +33,6 @@ HISTSIZE=5000
 SAVEHIST=$HISTSIZE
 setopt share_history hist_ignore_space hist_ignore_all_dups hist_save_no_dups hist_find_no_dups
 
-# completion styling
 # smart-case prefix match first, then smart-case substring match as fallback
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}' 'm:{a-z}={A-Za-z} l:|=* r:|=*'
 zstyle ':completion:*' menu no                     # fzf-tab draws the menu
@@ -46,7 +43,6 @@ zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 zstyle ':fzf-tab:complete:cd:*' fzf-preview 'ls --color=always -- "$realpath"'
 zstyle ':fzf-tab:*' fzf-bindings 'tab:accept'
 
-# aliases
 alias ls='ls -h --group-directories-first --color=auto'
 alias mc='mc --nosubshell'
 (( $+commands[bat] )) && alias cat='bat --paging=never'
@@ -56,8 +52,8 @@ alias mc='mc --nosubshell'
 (( $+commands[zoxide] )) && eval "$(zoxide init --cmd cd zsh)"
 (( $+commands[atuin] ))  && eval "$(atuin init zsh)"
 
-# plugins, from nixpkgs (modules/system/shell.nix). Last, as zinit's turbo
-# mode loaded them, so the widget wrappers see every widget above.
+# plugins, from nixpkgs (modules/system/shell.nix). Last, so the widget
+# wrappers see every widget above.
 # Order: fzf-tab -> syntax highlighting -> autosuggestions.
 # fast-syntax-highlighting downloads this theme from GitHub master when it is
 # missing. Only a theme that names a secondary theme reads it, and none is set.

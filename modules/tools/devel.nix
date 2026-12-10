@@ -17,8 +17,8 @@
       ];
     };
 
-    # Homebrew's bottles on macOS: nixpkgs' Mac builds of these Go tools can be
-    # uncached at the pinned nixos-26.05, and building them pulls in Go first
+    # TODO(NC-27): hexley is on nixpkgs-unstable, whose cache has gh and hugo for
+    # aarch64-darwin; move them to `os` and drop these brews.
     darwin.homebrew.brews = [
       "gh"
       "hugo"

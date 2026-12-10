@@ -27,6 +27,7 @@ in {
   den.aspects.idn-pkgs.legacyPackages = {pkgs, ...}: {
     config = import inputs.nixpkgs {
       inherit (pkgs.stdenv.hostPlatform) system;
+      # TODO(NC-27): goes with nix-darwin.nix's allowUnsupportedSystem.
       # Like the hosts: Macs also allow unsupported systems (nix-darwin.nix)
       config = config.idn.nixpkgsConfig // {allowUnsupportedSystem = pkgs.stdenv.hostPlatform.isDarwin;};
       overlays = [unstableOverlay];

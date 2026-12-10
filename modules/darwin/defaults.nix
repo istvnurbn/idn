@@ -79,16 +79,12 @@
         };
 
         dock = {
-          # Enable spring loading for all Dock items
           enable-spring-load-actions-on-all-items = true;
 
-          # Display the appswitcher on all displays
           appswitcher-all-displays = true;
 
-          # Set the minimize/maximize window effect
           mineffect = "genie";
 
-          # Show indicator lights for open applications
           show-process-indicators = true;
 
           # Make icons of hidden applications tranclucent
@@ -99,38 +95,28 @@
           # List view as the default Finder view
           FXPreferredViewStyle = "Nlsv";
 
-          # Home folder as the default folder shown in Finder windows
           NewWindowTarget = "Home";
 
-          # Allow quitting the Finder
           QuitMenuItem = true;
 
-          # Resize columns to fit filenames
           _FXEnableColumnAutoSizing = true;
         };
 
         NSGlobalDomain = {
-          # Use 24-hour time
           AppleICUForce24HourTime = true;
 
-          # Automatically switch icon and widget style
           AppleIconAppearanceTheme = "RegularAutomatic";
 
-          # Automatically switch between light and dark mode
           AppleInterfaceStyleSwitchesAutomatically = true;
 
-          # Use the metric system
           AppleMeasurementUnits = "Centimeters";
           AppleMetricUnits = 1;
           AppleTemperatureUnit = "Celsius";
 
-          # Do not animate opening and closing of windows and popovers
           NSAutomaticWindowAnimationsEnabled = false;
 
-          # Do not save new documents to iCloud by default
           NSDocumentSaveNewDocumentsToCloud = false;
 
-          # Use expanded save panel by default
           NSNavPanelExpandedStateForSaveMode = true;
 
           # Move a window by Ctrl+Cmd-dragging anywhere on it
@@ -142,19 +128,14 @@
         };
 
         screencapture = {
-          # Disable drop shadow around screenshots
           disable-shadow = true;
 
-          # Save screenshots to
           location = "~/Pictures/Screenshots";
         };
 
-        # Security
         loginwindow = {
-          # Disable the ability to access the console by typing “>console” for a username at the login window
           DisableConsoleAccess = true;
 
-          # Disable guest access
           GuestEnabled = false;
         };
 
@@ -173,7 +154,6 @@
             ScheduleFrequency = 1;
           };
 
-          # Do not offer to use new disks for backup target
           "/Library/Preferences/com.apple.TimeMachine" = {
             DoNotOfferNewDisksForBackup = true;
           };
@@ -196,19 +176,15 @@
       };
 
       targets.darwin.defaults = {
-        # Do not write .DS_Store files on network shares
         "com.apple.desktopservices" = {
           DSDontWriteNetworkStores = true;
         };
 
-        # Privacy
-        # Disable identifier tracking.
         "com.apple.AdLib" = {
           "allowIdentifierForAdvertising" = false;
           "forceLimitAdTracking" = true;
         };
 
-        # Privacy: disable Microsoft Office telemetry
         "com.microsoft.office" = {"DiagnosticDataTypePreference" = "ZeroDiagnosticData";};
       };
     };

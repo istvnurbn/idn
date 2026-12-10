@@ -37,7 +37,6 @@
   # NC-01 re-reads it on vermilion
   resumeOffset = 61440;
 
-  # Test-only machine settings: VM hardware, the disks, and keys
   vm = {
     config,
     lib,
@@ -55,6 +54,8 @@
         sharedDirectories = lib.mkForce {};
         useBootLoader = true;
         useEFIBoot = true;
+        # TODO(NC-27): 26.11 may default to OVMFFull already; drop this if nix-verify
+        # shows no change.
         # Secure Boot is always on in 26.11's OVMF; OVMFFull adds the TPM
         # support that measures it into PCR 7
         efi.OVMF = pkgs.OVMFFull.fd;
@@ -151,9 +152,10 @@ in {
         prompt = "Please enter passphrase for disk"
         unlocked = r"Finished .*(systemd-cryptsetup@crypted|Cryptography Setup for crypted)"
 
+        # TODO(NC-27): 26.11's wait_for_console_text drains the whole queue; use it
+        # here and in install.nix's bootCommands, and drop this helper.
         def wait_console(regex, timeout):
-            # wait_for_console_text reads one queued line a second, minutes
-            # behind a booting VM. start() clears the log, so this is one boot.
+            # start() clears the log, so this is one boot.
             retry(lambda _: re.search(regex, machine.get_console_log()) is not None, timeout)
 
         def reboot():

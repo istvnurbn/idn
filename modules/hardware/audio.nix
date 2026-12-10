@@ -1,7 +1,6 @@
 {
   den.aspects.audio = {
     nixos = {
-      # Enable sound with pipewire.
       services = {
         pulseaudio.enable = false;
 

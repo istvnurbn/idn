@@ -1,11 +1,9 @@
-# Baseline for headless NixOS servers
 {
   den.aspects.server-base.nixos = {
     lib,
     pkgs,
     ...
   }: {
-    # No GUI aspects will be included on these hosts, but disable explicitly anyway
     fonts.fontconfig.enable = lib.mkDefault false;
     documentation.nixos.enable = lib.mkDefault false;
     documentation.doc.enable = lib.mkDefault false;
@@ -17,7 +15,6 @@
     xdg.mime.enable = lib.mkDefault false;
     xdg.sounds.enable = lib.mkDefault false;
 
-    # UTC everywhere on servers
     time.timeZone = lib.mkDefault "UTC";
 
     networking = {
@@ -35,7 +32,6 @@
       enableEmergencyMode = false;
 
       settings.Manager = {
-        # Forcefully reboot if the system hangs without progress.
         RuntimeWatchdogSec = lib.mkDefault "15s";
         RebootWatchdogSec = lib.mkDefault "30s";
         KExecWatchdogSec = lib.mkDefault "1m";
@@ -43,7 +39,7 @@
     };
 
     boot = {
-      # The bootloader comes from the host: the boot aspect on UEFI, GRUB on a BIOS VPS
+      # The bootloader comes from the host: the boot aspect on UEFI
       loader.timeout = lib.mkDefault 3;
 
       # Most cloud providers' only out-of-band recovery path if SSH breaks

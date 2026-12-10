@@ -1,15 +1,12 @@
-# General
 .DS_Store
 .AppleDouble
 .LSOverride
 .env
 *.mdb
 
-# Thumbnails
 Thumbs.db
 ._*
 
-# Files that might appear in the root of a volume
 .DocumentRevisions-V100
 .fseventsd
 .Spotlight-V100
@@ -18,24 +15,19 @@ Thumbs.db
 .VolumeIcon.icns
 .com.apple.timemachine.donotpresent
 
-# Ignore build outputs from performing a nix-build or `nix build` command
 result
 result-*
 
 # Disk of the host VM (README: run-vermilion-vm)
 *.qcow2
 
-# Ignore automatically generated direnv output
 .direnv
 
-# Ignore NixOS interactive test driver history
 **/.nixos-test-history
 
-# Claude Code local/session state
 .claude/settings.local.json
 .claude/scheduled_tasks.lock
 
-# Zed project-local overrides
 .zed/
 
 # Qt saves Picard.ini through a temp file next to it. One left behind by a

@@ -1,4 +1,4 @@
-# Exposes flake apps under the name of each host / home for building with nh.
+# Exposes flake packages under the name of each host / home for building with nh.
 # Check-only hosts (modules/checks/) can't be deployed, so they get none.
 {
   den,

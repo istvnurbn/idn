@@ -10,7 +10,7 @@
 {lib, ...}: let
   roles = {
     svc-proxy = 501; # reverse proxy
-    svc-dash = 502; # dashboard
+    svc-dash = 502;
     svc-files = 503; # file browser
     svc-index = 504; # indexer manager
     svc-movies = 505; # film manager
@@ -25,7 +25,7 @@
     svc-update = 516; # container updater
     svc-socket-ro = 517; # read-only Docker socket proxy
     svc-socket-update = 518; # the updater's Docker socket proxy
-    svc-budget = 520; # budgeting app
+    svc-budget = 520;
     svc-id = 521; # identity provider
     svc-web = 522; # static website
     svc-app = 523; # self-built app

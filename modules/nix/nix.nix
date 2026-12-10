@@ -2,15 +2,11 @@
   den.aspects.nix = {
     os = {pkgs, ...}: {
       nix = {
-        # Flakes-only; don't leave channel state/commands lying around
         channel.enable = false;
 
         settings = {
-          # Avoid re-transferring already-substitutable paths over SSH when
-          # using a remote builder
           builders-use-substitutes = true;
 
-          # Enable the Flakes feature and the accompanying new nix command-line tool
           experimental-features = [
             "nix-command"
             "flakes"
@@ -26,7 +22,6 @@
           max-free = 1000000000;
           fallback = true;
 
-          # List of binary cache URLs used to obtain pre-built binaries of Nix packages
           substituters = [
             "https://nix-community.cachix.org"
           ];
@@ -36,9 +31,8 @@
           ];
         };
 
-        # Hard-links identical files in the store on a schedule. One optimiser
-        # for both OSes: nix-darwin refuses auto-optimise-store on Nix
-        # versions where it can corrupt the store.
+        # One optimiser for both OSes: nix-darwin refuses auto-optimise-store
+        # on Nix versions where it can corrupt the store.
         optimise.automatic = true;
 
         # `nix shell idn#<pkg>` / `idn#unstable.<pkg>`: stable and unstable with
@@ -62,7 +56,6 @@
           NH_FLAKE = "$HOME/idn";
         };
 
-        # Utils making it easier to deal with Nix
         systemPackages = with pkgs; [
           nixd
           alejandra
@@ -77,7 +70,6 @@
     };
 
     nixos = {
-      # Users and groups that have additional rights when connecting to the Nix daemon.
       # NixOS only: macOS's wheel is just root, and @admin would skip sudo's password.
       nix.settings.trusted-users = ["@wheel"];
 
@@ -89,10 +81,6 @@
         };
 
         nix-ld.enable = true;
-        # programs.nix-ld.libraries = with pkgs; [
-        # Add any missing dynamic libraries for unpackaged programs
-        # here, NOT in environment.systemPackages
-        #];
       };
     };
 
@@ -105,9 +93,8 @@
         nh
       ];
 
-      # nix-darwin has no programs.nh module, so replicate what
-      # programs.nh.clean gives NixOS: a weekly `nh clean all` run,
-      # scheduled the same way nix-darwin's own nix.gc.interval default is.
+      # TODO(NC-27): nix-darwin has programs.nh now; set programs.nh.clean in `os`
+      # and drop this daemon and the nh package above.
       launchd.daemons.nh-clean = {
         command = "${pkgs.nh}/bin/nh clean all --keep-since 7d --keep 3";
         path = [config.nix.package];

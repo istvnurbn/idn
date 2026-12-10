@@ -1,4 +1,3 @@
-# Extra hardening for servers reachable from the open internet, on top of server-base.nix.
 {
   den.aspects.server-internet-facing.nixos = {lib, ...}: {
     boot.kernel.sysctl = {
@@ -15,6 +14,7 @@
       "net.ipv6.conf.all.accept_redirects" = lib.mkDefault 0;
       "net.ipv6.conf.all.accept_source_route" = lib.mkDefault 0;
 
+      # TODO(NC-27): this is the kernel default; delete the line.
       # SYN flood protection. Likely already the kernel default; set
       # explicitly so the intent is documented.
       "net.ipv4.tcp_syncookies" = lib.mkDefault 1;
@@ -27,9 +27,7 @@
 
     security.protectKernelImage = true;
 
-    # Blocks runtime module loading/unloading after boot. Safe on most cloud
-    # VMs, but verify against a real boot before relying on it — if
-    # something needs to lazy-load a module later, add it to
+    # If something needs to lazy-load a module later, add it to
     # boot.kernelModules first.
     security.lockKernelModules = true;
   };

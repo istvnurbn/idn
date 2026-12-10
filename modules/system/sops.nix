@@ -24,7 +24,6 @@ in {
       imports = [inputs.sops-nix.nixosModules.sops];
 
       sops = {
-        # A host's own secrets come from secrets/<host>.yaml, once it exists
         defaultSopsFile = lib.mkIf hostSecrets.exists hostSecrets.file;
         # Impermanent hosts read the key from /persist: password secrets are
         # decrypted before impermanence binds it into /etc/ssh.
@@ -34,8 +33,6 @@ in {
       };
     };
 
-    # Every user's password hash comes from secrets/shared.yaml, under
-    # <name>-password, decrypted before the users are created.
     includes = [
       # Decrypts with the SSH host key that openssh generates and persists
       den.aspects.openssh

@@ -13,7 +13,6 @@ in {
     };
   };
 
-  # Default boot drive with impermanence-friendly layout.
   # Its values are aspect settings, set per host in hosts.nix.
   den.aspects.disko-btrfs-impermanence-main = {
     settings = {
@@ -50,7 +49,6 @@ in {
         if encrypted
         then {
           type = "luks";
-          # Opens as /dev/mapper/crypted
           name = "crypted";
           # Pass TRIM through to the SSD; only reveals which blocks are unused
           settings.allowDiscards = true;
@@ -83,7 +81,6 @@ in {
               size = "100%";
               content = maybeLuks {
                 type = "btrfs";
-                # force-overwrite any existing fs and setting nixos as label
                 extraArgs = [
                   "-L"
                   "nixos"
@@ -130,7 +127,6 @@ in {
           neededForBoot = true;
         };
 
-      # Hibernate into the swapfile once its offset is known
       boot = lib.mkIf (cfg.resumeOffset != null) {
         # The device btrfs is on: the opened LUKS volume when encrypted
         resumeDevice =
@@ -142,7 +138,6 @@ in {
     };
   };
 
-  # Data disk with whole drive btrfs
   den.aspects.disko-btrfs-data = {
     settings.device = lib.mkOption {
       type = lib.types.str;

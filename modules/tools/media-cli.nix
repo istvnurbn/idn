@@ -1,21 +1,17 @@
 {
   den.aspects.media-cli = {
     os = {pkgs, ...}: let
-      # Shared by rip-cd, encode-wav and music-gain
       readConf = ''
-        # read a setting from abcde's config without running abcde
         read_conf() {
             # shellcheck source=/dev/null
             ( . "''${ABCDE_CONF:-$HOME/.abcde.conf}" >/dev/null 2>&1; v=''${!1:-}; printf '%s' "''${v:-$2}" )
         }
       '';
 
-      # Shared by rip-cd and encode-wav
       common =
         readConf
         + ''
 
-          # show one status line: redrawn in place on a terminal, one per update otherwise
           cols=$(tput cols 2>/dev/null || echo 80)
           show() {
               if [[ -t 1 ]]; then
@@ -26,7 +22,6 @@
           }
         '';
 
-      # One-line progress wrapper around abcde (reads ~/.abcde.conf).
       rip-cd = pkgs.writeShellApplication {
         name = "rip-cd";
         runtimeInputs = with pkgs; [abcde coreutils gnugrep ncurses];
@@ -53,7 +48,6 @@
           mkdir -p "$staging/.logs"
           log="$staging/.logs/abcde-$(date +%Y%m%d-%H%M%S).log"
 
-          # ---------- pass 1: interactive CDDB ----------
           # Extra config, sourced by abcde after ~/.abcde.conf: keep the disc in,
           # and on exit write abcde's work folder (abcde.<discid>) for pass 2.
           pass1=$(mktemp); wdfile=$(mktemp)
@@ -75,7 +69,6 @@
           (( tracks > 0 )) || tracks='?'
           album=$(grep -E '^DTITLE=' "$workdir/cddbread.''${choice:-1}" 2>/dev/null | head -n 1 | cut -d= -f2-)
 
-          # ---------- pass 2: rip + encode, quietly ----------
           # set -m: abcde gets its own process group, so Ctrl-C can stop
           # cd-paranoia and the encoders too, not just abcde
           set -m
@@ -122,14 +115,13 @@
         '';
       };
 
-      # Purchased WAVs -> FLAC + MP3 in ~/Music/staging, with a progress bar.
       encode-wav = pkgs.writeShellApplication {
         name = "encode-wav";
         runtimeInputs = with pkgs; [flac lame coreutils ncurses];
         bashOptions = ["nounset" "pipefail"];
         text = ''
           # encode-wav: turn a folder of purchased WAVs into FLAC + MP3 for Picard.
-          # Usage is in usage() below. The WAVs are left alone.
+          # The WAVs are left alone.
 
           # Encoder settings and the staging root come from FLACOPTS/LAMEOPTS/OUTPUTDIR
           # in ~/.abcde.conf (or $ABCDE_CONF), so CD rips and WAV encodes stay the same.
@@ -188,7 +180,7 @@
 
           mkdir -p "$dest" "$logdir"
 
-          encode() {   # $1 = format, $2 = wav file
+          encode() {
               local out
               out="$dest/$(basename "''${2%.*}")"
               case $1 in
@@ -197,7 +189,6 @@
               esac
           }
 
-          # ---------- one-line progress ----------
           total=$(( ''${#wavs[@]} * ''${#fmts[@]} ))
           launched=0 reaped=0 fails=0
           start=$SECONDS
@@ -261,13 +252,11 @@
           exit 0
         '';
       };
-      # ReplayGain 2.0 for library albums that have none yet (rsgain easy).
       music-gain = pkgs.writeShellApplication {
         name = "music-gain";
         runtimeInputs = with pkgs; [rsgain coreutils];
         text = ''
           # music-gain: add ReplayGain 2.0 tags to library albums that don't have them yet.
-          # Usage is in usage() below.
           #
           # Runs `rsgain easy` (-18 LUFS, track + album gain, one album per folder).
           # Run it after Picard has moved files into the library, never on staging:

@@ -84,7 +84,6 @@ in {
 
       extraModules = [
         ({nodes, ...}: {
-          # The internet host's public addresses, one hop away
           networking.interfaces.eth2 = {
             ipv4.routes = [
               {
@@ -104,6 +103,7 @@ in {
           virtualisation = {
             vlans = [1 2];
             memorySize = 2048;
+            # TODO(NC-28): see checks/docker.nix.
             # The aspect's btrfs storage driver needs a btrfs /var/lib/docker
             docker.storageDriver = lib.mkForce "overlay2";
           };
@@ -205,7 +205,6 @@ in {
 
         with subtest("Docker makes networks and runs containers after the module lock"):
             assert machine.succeed("cat /proc/sys/kernel/modules_disabled").strip() == "1"
-            # Nothing so far asked for a module it couldn't load
             machine.fail("journalctl -b | grep -E 'not supported, missing kernel module|Could not insert'")
             machine.succeed("docker load < ${probe}")
             machine.succeed("docker network create app")

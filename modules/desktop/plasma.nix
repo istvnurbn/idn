@@ -58,6 +58,7 @@
           ktexteditor
           khelpcenter
         ]
+        # TODO(NC-27): dead now that every host runs 26.11 or later; delete.
         # 26.11 removed kwin-x11 (EOL upstream; vermilion runs unstable)
         ++ lib.optional (lib.versionOlder config.system.nixos.release "26.11") kwin-x11
         ++ [

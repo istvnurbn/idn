@@ -28,13 +28,11 @@
     # Not server-internet-facing: it locks kernel module loading after boot,
     # and the kiosk loads Bluetooth and USB controller modules on hotplug
     includes = with den.aspects; [
-      # Hardware
       firmware
       # Disk ids and swap size are settings in hosts.nix
       disko-btrfs-impermanence-main
       disko-btrfs-data
 
-      # System
       boot
       secure-boot
       impermanence
@@ -43,7 +41,6 @@
       sops
       deploy-safety
 
-      # Base
       nix
       server-base
       sudo
@@ -52,7 +49,6 @@
       avahi
       tailscale
 
-      # Services
       docker
       service-users
       docker-stack
@@ -134,8 +130,7 @@
           }
         ]
         # What the apps in parallax-docker read, named by role (Traefik's and
-        # Watchtower's are docker-stack's). Until the host's secrets file
-        # exists there is nothing to declare.
+        # Watchtower's are docker-stack's).
         ++ lib.optional hostSecrets.exists {
           sops.secrets =
             {svc-download-db-password.owner = "svc-download-db";}

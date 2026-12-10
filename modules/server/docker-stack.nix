@@ -28,7 +28,6 @@
         # 80, sshd's 22 among them, ports stay privileged.
         boot.kernel.sysctl."net.ipv4.ip_unprivileged_port_start" = 80;
       }
-      # Until the host's secrets file exists there is nothing to declare
       // lib.optionalAttrs hostSecrets.exists {
         sops.secrets = {
           # Traefik: DNS-01 token (zone-scoped) and the dashboard's htpasswd

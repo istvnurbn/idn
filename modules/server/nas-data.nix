@@ -14,6 +14,8 @@
 # /data/torrents for the torrent client): link(2) fails across two mounts
 # even on the same filesystem.
 {den, ...}: let
+  # TODO(NC-28): read disko-btrfs-data's mountpoint instead of copying it (also
+  # services/samba.nix and checks/samba.nix).
   root = "/mnt/data"; # disko-btrfs-data's mountpoint
 in {
   den.aspects.nas-data = {

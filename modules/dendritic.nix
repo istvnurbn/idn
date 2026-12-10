@@ -5,7 +5,6 @@
   lib,
   ...
 }: {
-  # Setup for den
   flake-file.inputs = {
     flake-file.url = "github:denful/flake-file/v0.7.0";
     den.url = "github:denful/den/9bdfbc2123a96c1a96ffd2e76241d321741e0dc8";
@@ -16,7 +15,6 @@
     (inputs.den.flakeModules.dendritic or {})
   ];
 
-  # den specific setup
   den = {
     schema.user.classes = lib.mkDefault ["homeManager"];
     # Host aspects' homeManager and persistHome reach every user.
@@ -58,7 +56,6 @@
         nixpkgs.config = config.idn.nixpkgsConfig;
         # Hosts installed on a later release override this in their aspect
         system.stateVersion = lib.mkDefault "26.05";
-        # Declarative user management
         users.mutableUsers = false;
         # Hungarian keyboard on every console, including the initrd's
         # passphrase prompt and VM windows
@@ -72,7 +69,6 @@
         den.batteries.primary-user
         # Sets shell for user at OS and HM level
         (den.batteries.user-shell "zsh")
-        # Automatically sets networking.hostName from host name
         den.batteries.hostname
         # flake inputs with the system pre-selected
         den.batteries.inputs'

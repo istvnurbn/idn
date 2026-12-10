@@ -2,7 +2,6 @@
   den.aspects.networking = {host, ...}: {
     nixos = {lib, ...}: {
       networking = {
-        # Configure network connections interactively with nmcli or nmtui.
         networkmanager.enable = true;
       };
 
@@ -14,7 +13,6 @@
       networking = {
         computerName = host.name;
         localHostName = host.name;
-        # Enable application firewall
         applicationFirewall = {
           enable = true;
           allowSigned = true;

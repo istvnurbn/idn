@@ -247,20 +247,15 @@
 
     targets.darwin.defaults = {
       NSGlobalDomain = {
-        # Close windows when quitting an app
         NSQuitAlwaysKeepsWindows = false;
       };
 
-      # Mail: show attachments as icons instead of inline previews
       "com.apple.mail" = {
         DisableInlineAttachmentViewing = true;
       };
 
-      # TextEdit
       "com.apple.TextEdit" = {
-        # Start with an empty file.
         NSShowAppCentricOpenPanelInsteadOfUntitledFile = false;
-        # Plain text editing.
         RichText = 0;
         PlainTextEncoding = 4;
         PlainTextEncodingForWrite = 4;

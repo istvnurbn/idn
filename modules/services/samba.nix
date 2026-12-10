@@ -13,6 +13,7 @@
   lib,
   ...
 }: let
+  # TODO(NC-28): see server/nas-data.nix.
   root = "/mnt/data"; # nas-data's folders
 
   # What every share had on the old NAS: hidden dot files, symlinks
@@ -26,7 +27,6 @@
     "force create mode" = "0664";
     "directory mask" = "2775";
     "force directory mode" = "2775";
-    # Extra options for Apple devices
     "veto files" = "/._*/.DS_Store/";
     "delete veto files" = "yes";
     "fruit:time machine" = "no";
@@ -69,14 +69,12 @@ in {
             interfaces = "lo ${lan}";
             "bind interfaces only" = "yes";
 
-            # Disable printer sharing
             "load printers" = "no";
             printing = "bsd";
             "printcap name" = "/dev/null";
             "disable spoolss" = "yes";
             "show add printer wizard" = "no";
 
-            # Extra options for Apple devices
             "vfs objects" = "catia fruit streams_xattr";
             "fruit:nfs_aces" = "no";
             "fruit:zero_file_id" = "yes";

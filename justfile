@@ -1,8 +1,6 @@
 _default:
     @just --list --unsorted
 
-## Common
-
 # Generate a new flake.nix file
 write:
     nix run .#write-flake
@@ -11,7 +9,7 @@ write:
 update *args:
     nix flake update --commit-lock-file --flake . {{ args }}
 
-# Validate the flake.nix file
+# Run nix flake check: this platform's hosts, formatting and, on Linux, the VM tests
 check:
     nix flake check .
 
@@ -35,8 +33,6 @@ bump-stable version:
 # Perform a manual clean (garbage collect and wipe-history)
 clean *args:
     nh clean all {{ args }}
-
-## NixOS
 
 # Build the new configuration
 [linux]
@@ -73,14 +69,12 @@ rollback *args:
 repl *args:
     nh os repl {{ args }}
 
-## macOS
-
 # Build the new configuration
 [macos]
 build *args:
     nh darwin build {{ args }}
 
-# Build and activate the new configuration, and make it the boot default
+# Build and activate the new configuration
 [macos]
 switch *args:
     nh darwin switch {{ args }}

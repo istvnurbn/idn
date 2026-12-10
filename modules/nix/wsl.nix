@@ -12,7 +12,6 @@
   # The `wsl` class lands in the host's wsl.* options.
   den.aspects.wsl.wsl.wslConf = {
     automount.root = "/mnt";
-    # Do not include the Windows PATH in the PATH variable
     interop.appendWindowsPath = false;
     network.generateHosts = false;
   };

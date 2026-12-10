@@ -19,14 +19,12 @@
     }: let
       exitNode = host.settings.tailscale.exitNode;
     in {
-      # Enable Tailscale
       services.tailscale = {
         enable = true;
 
         # Do not bypass the firewall for all incoming traffic
         extraSetFlags = ["--netfilter-mode=nodivert"] ++ lib.optional exitNode "--advertise-exit-node";
 
-        # Disabling logging and telemetry
         extraDaemonFlags = ["--no-logs-no-support"];
 
         # IP forwarding, which an exit node needs
@@ -47,7 +45,6 @@
       # locked after boot (server-internet-facing), load the module first
       boot.kernelModules = lib.mkIf config.security.lockKernelModules ["xt_connmark"];
 
-      # Firewall settings for Tailscale
       networking = {
         firewall = {
           allowedUDPPorts = [41641];

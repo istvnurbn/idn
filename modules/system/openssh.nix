@@ -15,6 +15,7 @@
         # those out, and the repo doesn't know them.
         extraHostNames = [
           "${e.source.host.name}.local"
+          # TODO(NC-28): derive the domain from headscale's baseDomain (hosts.nix).
           "${e.source.host.name}.tail.ittaspajtatanc.hu"
         ];
       }) (lib.filter (e: e.value ? host) ssh-keys))
@@ -44,7 +45,6 @@ in {
       ssh-keys,
       ...
     }: {
-      # Enable the OpenSSH daemon
       services.openssh = {
         enable = true;
         openFirewall = true;
@@ -67,13 +67,13 @@ in {
           StreamLocalBindUnlink = true;
         };
 
+        # TODO(NC-27): authorizedKeysInHomedir = false gives this list without mkForce.
         # Only trust the root-managed authorized_keys.d (populated declaratively below)
         authorizedKeysFiles = lib.mkForce ["/etc/ssh/authorized_keys.d/%u"];
 
         knownHosts = knownHosts ssh-keys;
       };
 
-      # This user's key from every host in the fleet
       users.users.${user.name}.openssh.authorizedKeys.keys =
         lib.concatMap (e: lib.toList (e.value.users.${user.name} or [])) ssh-keys;
     };

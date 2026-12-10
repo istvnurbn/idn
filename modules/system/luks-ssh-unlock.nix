@@ -31,12 +31,11 @@ in {
     ...
   }: let
     keyDir = persistPath host "/etc/secrets/initrd";
-    # The keys allowed to log in normally (see openssh.nix)
     userKeys = lib.concatMap (u: u.openssh.authorizedKeys.keys) (lib.attrValues config.users.users);
   in {
     boot.initrd = {
-      # DHCP on wired interfaces. The initrd knows the hostname, so a router
-      # that registers DHCP names resolves it.
+      # The initrd knows the hostname, so a router that registers DHCP names
+      # resolves it.
       systemd.network = {
         enable = true;
         networks."10-initrd-ethernet" = {

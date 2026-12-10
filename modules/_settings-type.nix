@@ -1,4 +1,3 @@
-# _settings-type.nix
 {
   den,
   lib,
@@ -13,8 +12,6 @@
     || (den.classes or {}) ? ${k}
     || (den.quirks or {}) ? ${k};
 
-  # `settings` is either a bare attrset of options, or a module with
-  # options / config / imports.
   reshape = raw:
     if raw ? options || raw ? config || raw ? imports
     then raw

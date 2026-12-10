@@ -9,8 +9,7 @@
 #   sudo headscale preauthkeys create --user <id> --expiration 1h
 #
 # The policy lives in the database: Headplane edits who may use the exit
-# nodes and routes, with no rebuild. Clients get MagicDNS names under
-# <baseDomain> and NextDNS as their resolver.
+# nodes and routes, with no rebuild.
 {lib, ...}: let
   inherit (lib) mkOption types;
   optionalStr = description:
@@ -46,6 +45,8 @@ in {
     }: let
       cfg = host.settings.headscale;
       hostSecrets = import ../system/_host-secrets.nix host;
+      # TODO(NC-28): use config.sops.secrets.<name>.path, and keep Headplane's
+      # cookie_secret_path behind hostSecrets.exists like the other secrets.
       # sops-nix's default paths; declared below once the secrets file exists
       secret = name: "/run/secrets/${name}";
       oidc = clientId: hostSecrets.exists && cfg.issuer != null && clientId != null;
@@ -60,8 +61,8 @@ in {
       lib.mkMerge ([
           {
             services.headscale = {
-              # 127.0.0.1:8080. Metrics stay on 127.0.0.1:9090, and the remote
-              # gRPC API is off (it needs TLS or grpc_allow_insecure).
+              # 127.0.0.1:8080. The remote gRPC API is off (it needs TLS or
+              # grpc_allow_insecure).
               enable = true;
               settings = {
                 server_url = "https://${cfg.domain}";
@@ -95,6 +96,8 @@ in {
             # headscale at boot, and headscale only sets OIDC up when it starts.
             # So wait up to two minutes for the issuer, then start anyway. If
             # it was down, `systemctl restart headscale` brings OIDC back.
+            # TODO(NC-29): wait for the issuer without a time limit, e.g. a unit
+            # that restarts headscale once PocketID answers.
             systemd.services.headscale = lib.mkIf (oidc cfg.headscaleClientId) {
               after = ["docker.service"];
               serviceConfig = {
@@ -125,7 +128,6 @@ in {
             };
           }
         ]
-        # Until the host's secrets file exists there is nothing to declare
         ++ lib.optional hostSecrets.exists {
           sops.secrets = lib.genAttrs secrets (_: {
             owner = "headscale";

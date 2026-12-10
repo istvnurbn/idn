@@ -24,6 +24,7 @@
       # nixpkgs-unstable (vermilion) already has that pin as pkgs, so they go on
       # pkgs; other hosts use the pkgs.unstable copy. Decided from modulesPath:
       # reading final here would recurse.
+      # TODO(NC-31): check that vermilion's kernel is the one in Nyx's cache.
       # shortcut: skips nyx-overlay's cache-friendly.nix; if the cachyos kernel
       # starts building locally after an update, check what that file changed
       nixpkgs.overlays = [

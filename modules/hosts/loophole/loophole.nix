@@ -1,10 +1,8 @@
 {den, ...}: {
   den.aspects.loophole = {
     includes = with den.aspects; [
-      # WSL only
       wsl
 
-      # Base
       nix
       sudo
       openssh

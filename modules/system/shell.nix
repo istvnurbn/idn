@@ -1,7 +1,6 @@
 {
   den.aspects.shell = {
     os = {pkgs, ...}: {
-      # Configure zsh as an interactive shell
       programs.zsh = {
         enable = true;
         enableGlobalCompInit = false; # ~/.zshrc runs compinit itself

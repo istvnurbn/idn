@@ -1,11 +1,9 @@
 {den, ...}: {
   den.aspects.hexley = {
     includes = with den.aspects; [
-      # For macOS only
       nix-darwin
       darwin-defaults
 
-      # Base
       nix
       networking
       sudo
@@ -13,11 +11,9 @@
       shell
       tailscale
 
-      # Misc. shell
       devel
       media-cli
 
-      # Desktop
       desktop-base
       fonts
       firefox
@@ -32,7 +28,6 @@
     ssh-keys.users.steve = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG9mUymT0rLNsntCzJp7Na4Rwj9fAMgfh1oSYmXuRvRK steve@hexley";
 
     darwin.system = {
-      # Disable the startup chime
       startup.chime = false;
 
       defaults = {

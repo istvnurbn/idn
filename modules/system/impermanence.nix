@@ -101,20 +101,14 @@ in {
 
       boot.resumeDevice = lib.mkIf config.impermanence.vmRoot (lib.mkForce "");
 
-      # Wipe root subvolume on boot, keeping old snapshots for 30 days
       boot.initrd.systemd = {
         services.wipe-file-systems = {
           enable = !config.impermanence.vmRoot;
-          # Specify dependencies explicitly
           unitConfig.DefaultDependencies = false;
-          # The script needs to run to completion before this service is done
           serviceConfig.Type = "oneshot";
-          # This service is required for boot to succeed
           requiredBy = ["initrd.target"];
-          # Should complete before any file systems are mounted
           before = ["sysroot.mount"];
 
-          # Wait for the disk / lives on to appear
           requires = [rootDevice];
           after = [
             rootDevice
@@ -158,7 +152,6 @@ in {
       };
     };
 
-    # Default stuff that we want to persist on every impermanent host
     persist = {
       directories = [
         "/var/lib/nixos"

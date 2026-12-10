@@ -11,14 +11,12 @@
       hardware = {
         graphics = {
           enable = true;
-          # also install 32-bit drivers for 32-bit applications
           enable32Bit = true;
         };
         amdgpu = {
           # Can fix lower resolution in boot screen during initramfs phase
           initrd.enable = true;
           overdrive.enable = true;
-          # OpenCL support using ROCM runtime library
           opencl.enable = true;
         };
       };

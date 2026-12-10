@@ -14,7 +14,6 @@
   };
 
   den.aspects.helium = let
-    # Chromium enterprise policies, the same on nixos and darwin
     policies = {
       # Delete everything when the last window of a profile closes. Helium's
       # own "delete on exit" settings tab (imputnet/helium#3006) feeds the
@@ -32,7 +31,6 @@
       # Chromium ignores ClearBrowsingDataOnExitList unless sync is off
       SyncDisabled = true;
 
-      # Never offer to save passwords, addresses or cards, nor to translate
       PasswordManagerEnabled = false;
       AutofillAddressEnabled = false;
       AutofillCreditCardEnabled = false;

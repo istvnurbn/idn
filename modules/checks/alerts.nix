@@ -16,7 +16,6 @@
   pkgs = inputs.nixpkgs.legacyPackages.x86_64-linux;
   vmTest = import ./_vm-test.nix {inherit inputs lib;};
 
-  # Answers like Pushover and logs one line per message: token | user | title
   fakePushover = pkgs.writeText "fake-pushover.py" ''
     import http.server
     import re

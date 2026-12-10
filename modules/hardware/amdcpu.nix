@@ -5,7 +5,6 @@
       config,
       ...
     }: {
-      # Update the CPU microcode for AMD processors
       hardware.cpu.amd.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
 
       boot = {

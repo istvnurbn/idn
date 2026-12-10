@@ -46,9 +46,9 @@
       cfg = host.settings.alerts;
       hostSecrets = import ../system/_host-secrets.nix host;
 
-      # pushover TITLE MESSAGE [PRIORITY]. The credentials are read from
-      # sops-nix's files by curl itself, so they never show up in argv.
-      # PUSHOVER_API only exists for the VM test.
+      # TODO(NC-28): config.sops.secrets.pushover-*.path, not copied paths.
+      # The credentials are read from sops-nix's files by curl itself, so
+      # they never show up in argv. PUSHOVER_API only exists for the VM test.
       pushover = pkgs.writeShellApplication {
         name = "pushover";
         runtimeInputs = [pkgs.curl];
@@ -63,7 +63,6 @@
         '';
       };
 
-      # Runs a check as a oneshot unit on a timer, sharing /run/alerts
       check = name: startAt: runtimeInputs: text: {
         inherit startAt;
         serviceConfig = {
@@ -144,7 +143,6 @@
           })}";
         };
       }
-      # Until the host's secrets file exists there is nothing to send with
       // lib.optionalAttrs hostSecrets.exists {
         sops.secrets = {
           pushover-token = {};
