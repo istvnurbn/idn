@@ -1,8 +1,9 @@
 # Turns a Den host into a check-only disko install test: disko's
 # system.build.installTest formats the host's layout on empty disks, installs
 # the host onto them and boots it, all in one VM test that lands in
-# checks.<system>.<host name>. Used by modules/checks/install.nix; the leading
-# underscore keeps import-tree from loading it as a module.
+# checks.<system>.<host name>. Used by modules/checks/install.nix and
+# hardlinks.nix; the leading underscore keeps import-tree from loading it as a
+# module.
 #
 # Every test checks the booted mounts against the layout aspects' own disko
 # declaration (modules/system/disko.nix), then runs its extraChecks.
