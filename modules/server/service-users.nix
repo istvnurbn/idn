@@ -6,7 +6,7 @@
 # which app runs as which user lives in each host's private docker repo.
 # The numbers come from parallax's old nas-users.nix where the role
 # existed, so its restored appdata keeps its owners. 512 and 514 are
-# retired (tautulli, bentopdf); don't reuse them.
+# retired; don't reuse them.
 {lib, ...}: let
   roles = {
     svc-proxy = 501; # reverse proxy

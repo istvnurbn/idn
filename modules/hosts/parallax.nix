@@ -1,8 +1,8 @@
 # parallax: the home mini PC (Intel, x86_64 UEFI). The LAN's NAS (Samba on
 # the data disk), the apps of its docker repo (parallax-docker, checked out
 # at /docker) behind Traefik at *.kresz.ittaspajtatanc.hu for the LAN and
-# the tailnet, and the TV's Moonlight kiosk. The router forwards only Plex
-# and the torrent client's peer port to it.
+# the tailnet, and the TV's Moonlight kiosk. The router forwards only the
+# media server's port and the torrent client's peer port to it.
 #
 # Its disks, NICs, exit node, Samba interface and alerts are settings in
 # hosts.nix.
@@ -62,7 +62,6 @@
     # installed (MIGRATION.md)
 
     nixos = {
-      config,
       host,
       lib,
       ...
@@ -104,8 +103,8 @@
               };
             };
 
-            # Plex and the torrent client publish on 10.0.10.10, which Docker
-            # can't bind before the LAN is up
+            # The media server and the torrent client publish on 10.0.10.10,
+            # which Docker can't bind before the LAN is up
             systemd.services.docker = {
               wants = ["network-online.target"];
               after = ["network-online.target"];
@@ -133,16 +132,16 @@
         # Watchtower's are docker-stack's).
         ++ lib.optional hostSecrets.exists {
           sops.secrets =
-            {svc-download-db-password.owner = "svc-download-db";}
-            # The dashboard's widget keys, one file each
-            // lib.genAttrs (map (app: "svc-dash-keys/${app}") ["sonarr" "radarr" "prowlarr" "bazarr" "plex"]) (_: {owner = "svc-dash";});
-          # The torrent UI takes its database password from the environment
-          # only; an env file is read by the compose CLI (steve), not by the
-          # container
-          sops.templates."qui.env" = {
-            content = "QUI__DATABASE_PASSWORD=${config.sops.placeholder.svc-download-db-password}\n";
-            owner = "steve";
-          };
+            {
+              svc-download-db-password.owner = "svc-download-db";
+              # The same password for the torrent UI, as its own user's file
+              svc-download-ui-db-password = {
+                key = "svc-download-db-password";
+                owner = "svc-download-ui";
+              };
+            }
+            # The dashboard's widget keys, one file each, named by role
+            // lib.genAttrs (map (role: "svc-dash-keys/${role}") ["series" "movies" "index" "subs" "media"]) (_: {owner = "svc-dash";});
         });
   };
 }
