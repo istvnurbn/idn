@@ -52,7 +52,7 @@ istvnurbn's dendritic nixconfig: one Nix flake for every machine in the fleet (m
 | `vm-server`, `vm-internet-facing` | the server aspects and their hardening, next to a client |
 | `vm-docker` | on the btrfs storage driver: an unaddressed port stays on loopback, `denyForwarded` keeps other machines off, egress works, the host reaches internal networks |
 | `vm-alerts` | disk, peer and certificate alerts, each once per state change, against a stand-in Pushover, credentials through sops-nix |
-| `vm-tailnet` | headscale registration, an exit node past Docker's forward deny, the resolver from headscale's environment, Headplane, atuin, Docker after the module lock |
+| `vm-tailnet` | headscale registration, an exit node past Docker's forward deny, the resolver from headscale's environment, Headplane, atuin, Docker after the module lock, OIDC once a late issuer answers |
 | `vm-samba` | the shares' rights; SMB on the LAN interface only |
 | `vm-boot-chain` | Secure Boot through lanzaboote, the `hu` passphrase prompt, initrd SSH, TPM unlock, the data keyfile, hibernate and resume |
 | `install-impermanence-root`, `install-impermanence-root-luks`, `install-data` | the disko layouts install, boot and mount as declared, one `subvol=` per mount; `install-impermanence-root` builds from nixpkgs-unstable like vermilion, the `-luks` one from stable |

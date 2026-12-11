@@ -85,25 +85,70 @@ in {
                   allowed_groups = ["tailnet"];
                   pkce.enabled = true;
                   # Start without OIDC rather than not at all, so pre-auth
-                  # keys still work while PocketID is down
+                  # keys still work while PocketID is down; headscale-oidc
+                  # below brings OIDC in once PocketID answers
                   only_start_if_oidc_is_available = false;
                 };
               };
             };
 
             # PocketID runs in Docker on the same host and comes up after
-            # headscale at boot, and headscale only sets OIDC up when it starts.
-            # So wait up to two minutes for the issuer, then start anyway. If
-            # it was down, `systemctl restart headscale` brings OIDC back.
-            # TODO(NC-29): wait for the issuer without a time limit, e.g. a unit
-            # that restarts headscale once PocketID answers.
-            systemd.services.headscale = lib.mkIf (oidc cfg.headscaleClientId) {
-              after = ["docker.service"];
-              serviceConfig = {
-                ExecStartPre = "-${lib.getExe pkgs.curl} -fsS -o /dev/null --retry 30 --retry-delay 4 --retry-max-time 120 --retry-all-errors ${cfg.issuer}/.well-known/openid-configuration";
-                TimeoutStartSec = "3min";
+            # headscale at boot, and headscale sets OIDC up only when it
+            # starts. So this unit runs after every start of headscale (and
+            # stops with it): if headscale came up without OIDC, it waits for
+            # the issuer as long as it takes, then restarts headscale. Read
+            # from headscale's own settings, so vm-tailnet can turn it on.
+            systemd.services.headscale-oidc = let
+              hs = config.services.headscale;
+              inherit (hs.settings.oidc) issuer;
+            in
+              lib.mkIf (issuer != "") {
+                description = "Restart headscale once its OIDC issuer answers";
+                wantedBy = ["headscale.service"];
+                after = ["headscale.service"];
+                partOf = ["headscale.service"];
+                serviceConfig = {
+                  # Keeps the marker below when the restart, through partOf,
+                  # stops this unit too
+                  RuntimeDirectory = "headscale-oidc";
+                  RuntimeDirectoryPreserve = true;
+                  ExecStart = lib.getExe (pkgs.writeShellApplication {
+                    name = "headscale-oidc";
+                    runtimeInputs = [pkgs.coreutils pkgs.curl config.systemd.package];
+                    text = ''
+                      restarted=$RUNTIME_DIRECTORY/restarted
+
+                      # headscale serves /oidc/callback only with OIDC set up: a
+                      # bare request gets 400, and 404 without it. Ask until it
+                      # answers, as it may still be starting.
+                      until code=$(curl -s -o /dev/null --max-time 10 -w '%{http_code}' http://${hs.address}:${toString hs.port}/oidc/callback); do
+                        sleep 2
+                      done
+                      if [[ $code != 404 ]]; then
+                        rm -f "$restarted"
+                        exit 0
+                      fi
+
+                      # One restart in a row. Still no OIDC after it means
+                      # something else is wrong (the client settings, the
+                      # issuer's discovery document), and restarting again would
+                      # loop until systemd's start limit stops headscale.
+                      if [[ -e $restarted ]]; then
+                        echo "headscale has no OIDC after a restart; not restarting it again" >&2
+                        exit 1
+                      fi
+
+                      echo "headscale started without OIDC; waiting for ${issuer}"
+                      until curl -fs -o /dev/null --max-time 10 ${lib.escapeShellArg "${issuer}/.well-known/openid-configuration"}; do
+                        sleep 5
+                      done
+                      echo "The issuer answers: restarting headscale to set OIDC up"
+                      touch "$restarted"
+                      systemctl try-restart --no-block headscale.service
+                    '';
+                  });
+                };
               };
-            };
 
             services.headplane = {
               # 127.0.0.1:3000, runs as the headscale user. It reads headscale's

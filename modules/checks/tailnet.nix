@@ -18,7 +18,10 @@
 #   - Headplane serves its login page; atuin answers on loopback, with
 #     registration closed and the v1 sync routes gone,
 #   - Docker still creates networks and runs containers after kernel module
-#     loading is locked.
+#     loading is locked,
+#   - headscale, started without OIDC because the issuer (a stand-in served
+#     by nginx) had no discovery document, gets it once the document shows
+#     up, however late; a broken issuer gets one restart, not a loop.
 #
 #   nix build .#checks.x86_64-linux.vm-tailnet -L
 {
@@ -38,6 +41,15 @@
       -out $out/cert.pem -keyout $out/key.pem -subj /CN=${name} -addext subjectAltName=DNS:${name}
   '';
   curl = "${pkgs.curl}/bin/curl --silent --fail --max-time 5";
+
+  # PocketID's part: the discovery document is all headscale fetches at start
+  issuer = "https://${name}/issuer";
+  discovery = pkgs.writeText "openid-configuration" (builtins.toJSON {
+    inherit issuer;
+    authorization_endpoint = "${issuer}/authorize";
+    token_endpoint = "${issuer}/token";
+    jwks_uri = "${issuer}/jwks";
+  });
 
   # The tailnet's first policy, as MIGRATION.md sets it: every node reaches
   # every node, and the internet through the exit nodes
@@ -117,7 +129,17 @@ in {
                 proxyPass = "http://127.0.0.1:8080";
                 proxyWebsockets = true;
               };
+              # 404 until the test script writes the file
+              locations."= /issuer/.well-known/openid-configuration".alias = "/run/issuer/openid-configuration";
             };
+          };
+          # OIDC as semaphore turns it on, which the test can't (no secrets
+          # file); this is what turns headscale-oidc on
+          services.headscale.settings.oidc = {
+            inherit issuer;
+            client_id = "headscale";
+            client_secret_path = "${pkgs.writeText "oidc-secret" "secret"}";
+            only_start_if_oidc_is_available = false;
           };
           # No internet here: headscale's own DERP and STUN instead of Tailscale's
           services.headscale.settings.derp = {
@@ -215,6 +237,27 @@ in {
             machine.succeed("docker run -d --pull never --name sealed --network sealed probe:latest")
             ip = machine.succeed("docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' sealed").strip()
             machine.wait_until_succeeds(f"${curl} http://{ip}:8080")
+
+        # headscale serves /oidc/callback only with OIDC: 400 bare, else 404
+        callback = f"{code} http://127.0.0.1:8080/oidc/callback"
+
+        with subtest("headscale gets OIDC once the issuer answers, however late"):
+            # Up since boot without the discovery document, so without OIDC
+            assert machine.succeed(callback) == "404"
+            machine.succeed("systemctl is-active headscale-oidc.service")
+            machine.succeed("install -D -m 644 ${discovery} /run/issuer/openid-configuration")
+            machine.wait_until_succeeds(f"[ $({callback}) = 400 ]", timeout=60)
+            machine.wait_until_succeeds("[ $(systemctl show -P ActiveState headscale-oidc.service) = inactive ]", timeout=60)
+            machine.fail("test -e /run/headscale-oidc/restarted")
+
+        with subtest("a broken issuer gets one restart, then headscale-oidc gives up"):
+            # A document with no issuer: it answers, and headscale rejects it
+            machine.succeed("echo '{}' > /run/issuer/openid-configuration")
+            machine.succeed("systemctl restart headscale.service")
+            machine.wait_until_succeeds("systemctl is-failed headscale-oidc.service", timeout=60)
+            machine.succeed("systemctl is-active headscale.service")
+            restarts = machine.succeed("journalctl -o cat -u headscale-oidc.service | grep -c 'restarting headscale'")
+            assert restarts.strip() == "2", restarts  # one per subtest
       '';
     })
     {
