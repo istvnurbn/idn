@@ -1,5 +1,21 @@
 {
-  den.aspects.steve.provides.plasma-settings.homeManager = {pkgs, ...}: {
+  den.aspects.steve.provides.plasma-settings.homeManager = {
+    config,
+    lib,
+    pkgs,
+    ...
+  }: {
+    # Dolphin's sidebar, also the Places in KDE's file dialogs. KDE saves
+    # the file by rename (QSaveFile), which would cut a home.file link and
+    # can't go over an impermanence bind mount, so copy a writable file in
+    # when there is none. The wipe removes it at each boot: places pinned in
+    # Dolphin last until then, so add them to user-places.xbel instead.
+    home.activation.dolphinPlaces = lib.hm.dag.entryAfter ["writeBoundary"] ''
+      if [ ! -e "${config.xdg.dataHome}/user-places.xbel" ]; then
+        run install -D -m 644 ${./user-places.xbel} "${config.xdg.dataHome}/user-places.xbel"
+      fi
+    '';
+
     xdg.mimeApps = {
       enable = true;
       defaultApplications = let
