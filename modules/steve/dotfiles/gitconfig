@@ -22,6 +22,10 @@
 	gpgsign = true
 [gpg]
     format = ssh
+# The keys git trusts when it checks a signature (%G?, --show-signature),
+# built from the fleet's SSH roster by system/openssh.nix.
+[gpg "ssh"]
+	allowedSignersFile = ~/.config/git/allowed_signers
 [merge]
 	ff = only
 # Used by idn's .gitattributes for Picard.ini: each machine's own lines (window

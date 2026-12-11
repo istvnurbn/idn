@@ -27,6 +27,10 @@
       # Avoid a TOFU prompt on the first SSH-based git clone from a fresh host.
       "github.com".publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl";
     };
+
+  # Every key the fleet publishes for one user, whichever host it's on.
+  userKeys = name: ssh-keys:
+    lib.concatMap (e: lib.toList (e.value.users.${name} or [])) ssh-keys;
 in {
   # Each host aspect publishes its own keys under `ssh-keys`:
   #   ssh-keys.host = "<host public key>";             (optional)
@@ -76,8 +80,20 @@ in {
         knownHosts = knownHosts ssh-keys;
       };
 
-      users.users.${user.name}.openssh.authorizedKeys.keys =
-        lib.concatMap (e: lib.toList (e.value.users.${user.name} or [])) ssh-keys;
+      users.users.${user.name}.openssh.authorizedKeys.keys = userKeys user.name ssh-keys;
+    };
+
+    # git's allowed signers (gpg.ssh.allowedSignersFile in dotfiles/gitconfig):
+    # each machine signs commits with the key it publishes here, so these are
+    # the keys git trusts. git uses the principal only to name the key, so it's
+    # the user name, not a copy of gitconfig's e-mail.
+    homeManager = {
+      lib,
+      ssh-keys,
+      ...
+    }: {
+      xdg.configFile."git/allowed_signers".text =
+        lib.concatMapStrings (key: "${user.name} ${key}\n") (userKeys user.name ssh-keys);
     };
 
     darwin = {
