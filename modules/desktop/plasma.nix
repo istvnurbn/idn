@@ -6,12 +6,7 @@
   };
 
   den.aspects.plasma = {
-    nixos = {
-      config,
-      lib,
-      pkgs,
-      ...
-    }: {
+    nixos = {pkgs, ...}: {
       services = {
         displayManager.plasma-login-manager.enable = true;
         desktopManager.plasma6.enable = true;
@@ -50,21 +45,15 @@
       services.orca.enable = false;
       programs.kde-pim.enable = false;
 
-      environment.plasma6.excludePackages = with pkgs.kdePackages;
-        [
-          elisa
-          kate
-          konsole
-          ktexteditor
-          khelpcenter
-        ]
-        # TODO(NC-27): dead now that every host runs 26.11 or later; delete.
-        # 26.11 removed kwin-x11 (EOL upstream; vermilion runs unstable)
-        ++ lib.optional (lib.versionOlder config.system.nixos.release "26.11") kwin-x11
-        ++ [
-          print-manager
-          qrca
-        ];
+      environment.plasma6.excludePackages = with pkgs.kdePackages; [
+        elisa
+        kate
+        konsole
+        ktexteditor
+        khelpcenter
+        print-manager
+        qrca
+      ];
     };
 
     provides.to-users.homeManager = {

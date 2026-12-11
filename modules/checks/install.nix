@@ -141,7 +141,7 @@ in {
         # disko's test writes this passphrase to /tmp/secret.key for formatting
         extraModules = [{disko.devices.disk.main.content.partitions.root.content.passwordFile = "/tmp/secret.key";}];
         bootCommands = ''
-          retry(lambda _: "Please enter passphrase for disk" in machine.get_console_log(), 300)
+          machine.wait_for_console_text("Please enter passphrase for disk", timeout=300)
           machine.send_console("secretsecret\n")
         '';
         extraChecks = ''

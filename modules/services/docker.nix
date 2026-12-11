@@ -11,7 +11,18 @@
     # Docker would forward into a container unless it comes from a Docker
     # bridge or the tailnet, so a port published by mistake stays closed.
     # Reverse proxies run on the host network and are unaffected.
-    settings.denyForwarded = lib.mkEnableOption "dropping forwarded connections into containers from anywhere but Docker bridges and the tailnet";
+    settings = {
+      denyForwarded = lib.mkEnableOption "dropping forwarded connections into containers from anywhere but Docker bridges and the tailnet";
+
+      # The docker group is root-equivalent: a member can start a privileged
+      # container with / mounted. So it goes only to the users named here,
+      # never to every user of the host.
+      admins = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = [];
+        description = "Users in the docker group, which is root-equivalent";
+      };
+    };
 
     nixos = {
       host,
@@ -51,6 +62,8 @@
       };
 
       environment.systemPackages = [inputs'.dtop.packages.default];
+
+      users.users = lib.genAttrs host.settings.docker.admins (_: {extraGroups = ["docker"];});
     };
 
     darwin = {pkgs, ...}: {
@@ -58,12 +71,6 @@
         colima
         docker
       ];
-    };
-
-    # TODO(NC-27): the docker group is root-equivalent; give it to a named admin
-    # user, not to every user.
-    provides.to-users = {user, ...}: {
-      nixos.users.users.${user.name}.extraGroups = ["docker"];
     };
 
     persist = {

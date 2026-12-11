@@ -36,7 +36,10 @@
         swapSize = "4G";
       };
       tailscale.exitNode = true;
-      docker.denyForwarded = true;
+      docker = {
+        denyForwarded = true;
+        admins = ["steve"];
+      };
       headscale = {
         domain = "headscale.ittaspajtatanc.hu";
         baseDomain = "tail.ittaspajtatanc.hu";
@@ -68,6 +71,7 @@
       };
       disko-btrfs-data.device = "/dev/disk/by-id/ata-Samsung_SSD_870_EVO_4TB_S758NX0Y105147W";
       tailscale.exitNode = true;
+      docker.admins = ["steve"];
       samba.interface = lan;
       alerts = {
         peer = "semaphore";

@@ -180,8 +180,8 @@
 
           # The HTTP port takes a pairing PIN from any address, so any device on
           # an opened interface could pair itself. Set true, switch, pair, set back.
-          # TODO(NC-27): an upstream PR giving [webserver]'s fields serde defaults,
-          # then set only enable_pairing here.
+          # TODO(NC-36): once moonshine gives [webserver]'s fields serde defaults
+          # (an upstream PR), set only enable_pairing here.
           # A [webserver] table must be whole (only enable_pairing has a default
           # of its own), so the rest are upstream's defaults.
           webserver = {

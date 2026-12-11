@@ -6,12 +6,8 @@
     inputs.nixpkgs.follows = "nixpkgs-unstable";
   };
 
-  # darwin-rebuild and the other darwin-* tools come with nix-darwin (system.tools)
-  den.aspects.nix-darwin.darwin = {
-    # TODO(NC-27): only abcde (media-cli) needs this; allow it alone and drop the
-    # flag here and in unstable.nix.
-    # Many packages report they don't support aarch64-darwin, but they build
-    # and run fine here. NixOS hosts keep nixpkgs' platform check.
-    nixpkgs.config.allowUnsupportedSystem = true;
-  };
+  # darwin-rebuild and the other darwin-* tools come with nix-darwin
+  # (system.tools). The Mac keeps nixpkgs' platform check, like every host:
+  # abcde, the one Linux-only package it runs, is allowed in media-cli.nix.
+  den.aspects.nix-darwin = {};
 }

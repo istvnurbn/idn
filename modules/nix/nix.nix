@@ -67,48 +67,21 @@
         useUserPackages = true;
         backupFileExtension = "backup";
       };
+
+      # Weekly `nh clean all`: a systemd timer on NixOS, a launchd daemon
+      # (Sundays 03:15) on macOS. Both modules take the same options.
+      programs.nh = {
+        enable = true;
+        clean.enable = true;
+        clean.extraArgs = "--keep-since 7d --keep 3";
+      };
     };
 
     nixos = {
       # NixOS only: macOS's wheel is just root, and @admin would skip sudo's password.
       nix.settings.trusted-users = ["@wheel"];
 
-      programs = {
-        nh = {
-          enable = true;
-          clean.enable = true;
-          clean.extraArgs = "--keep-since 7d --keep 3";
-        };
-
-        nix-ld.enable = true;
-      };
-    };
-
-    darwin = {
-      config,
-      pkgs,
-      ...
-    }: {
-      environment.systemPackages = with pkgs; [
-        nh
-      ];
-
-      # TODO(NC-27): nix-darwin has programs.nh now; set programs.nh.clean in `os`
-      # and drop this daemon and the nh package above.
-      launchd.daemons.nh-clean = {
-        command = "${pkgs.nh}/bin/nh clean all --keep-since 7d --keep 3";
-        path = [config.nix.package];
-        serviceConfig = {
-          RunAtLoad = false;
-          StartCalendarInterval = [
-            {
-              Weekday = 7;
-              Hour = 3;
-              Minute = 15;
-            }
-          ];
-        };
-      };
+      programs.nix-ld.enable = true;
     };
   };
 }

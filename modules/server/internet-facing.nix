@@ -14,11 +14,6 @@
       "net.ipv6.conf.all.accept_redirects" = lib.mkDefault 0;
       "net.ipv6.conf.all.accept_source_route" = lib.mkDefault 0;
 
-      # TODO(NC-27): this is the kernel default; delete the line.
-      # SYN flood protection. Likely already the kernel default; set
-      # explicitly so the intent is documented.
-      "net.ipv4.tcp_syncookies" = lib.mkDefault 1;
-
       # Reduce kernel info leakage to unprivileged processes.
       "kernel.dmesg_restrict" = lib.mkDefault 1;
       # nixpkgs sets mkDefault 1 for this one, so a plain mkDefault would clash

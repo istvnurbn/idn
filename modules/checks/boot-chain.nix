@@ -54,11 +54,8 @@
         sharedDirectories = lib.mkForce {};
         useBootLoader = true;
         useEFIBoot = true;
-        # TODO(NC-27): 26.11 may default to OVMFFull already; drop this if nix-verify
-        # shows no change.
-        # Secure Boot is always on in 26.11's OVMF; OVMFFull adds the TPM
+        # efi.OVMF stays 26.11's default, OVMFFull: Secure Boot, and the TPM
         # support that measures it into PCR 7
-        efi.OVMF = pkgs.OVMFFull.fd;
         tpm.enable = true;
         # The encrypted root starts empty, so the store comes from an image
         # disk. Unlike the host store over 9p, its virtio-blk device survives
@@ -143,20 +140,16 @@ in {
       extraModules = [vm];
 
       testScript = {nodes, ...}: ''
-        import re
-
         host = "${nodes.machine.networking.hostName}"
         ssh = "${pkgs.openssh}/bin/ssh -i /root/key -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null"
         root = "/dev/disk/by-partlabel/disk-main-root"
         data = "/dev/disk/by-partlabel/disk-data-data"
         prompt = "Please enter passphrase for disk"
-        unlocked = r"Finished .*(systemd-cryptsetup@crypted|Cryptography Setup for crypted)"
-
-        # TODO(NC-27): 26.11's wait_for_console_text drains the whole queue; use it
-        # here and in install.nix's bootCommands, and drop this helper.
-        def wait_console(regex, timeout):
-            # start() clears the log, so this is one boot.
-            retry(lambda _: re.search(regex, machine.get_console_log()) is not None, timeout)
+        # wait_for_console_text matches against the lines since its last match
+        # (start() clears them), joined without newlines: \S* covers systemd's
+        # colour codes but can't reach across a line into a later "Starting
+        # systemd-cryptsetup@crypted".
+        unlocked = r"Finished \S*(systemd-cryptsetup@crypted|Cryptography Setup for crypted)"
 
         def reboot():
             machine.shutdown()
@@ -214,9 +207,9 @@ in {
             machine.shutdown()
             # systemd-boot enrolls the keys in Setup Mode, then resets the machine
             machine.start(allow_reboot=True)
-            wait_console(prompt, 300)
+            machine.wait_for_console_text(prompt, timeout=300)
             machine.send_console("${passphrase}\n")
-            wait_console(unlocked, 120)
+            machine.wait_for_console_text(unlocked, timeout=120)
             machine.wait_for_unit("multi-user.target")
             status = machine.succeed("bootctl status")
             assert "Secure Boot: enabled (user)" in status, status
@@ -225,24 +218,24 @@ in {
 
         with subtest("the console passphrase prompt reads the hu keymap"):
             reboot()
-            wait_console(prompt, 300)
+            machine.wait_for_console_text(prompt, timeout=300)
             machine.send_chars("${lib.replaceStrings ["y" "z"] ["z" "y"] passphrase}\n")
-            wait_console(unlocked, 120)
+            machine.wait_for_console_text(unlocked, timeout=120)
             machine.wait_for_unit("multi-user.target")
 
         with subtest("a client unlocks root over initrd SSH on port 2222"):
             reboot()
-            wait_console(prompt, 300)
+            machine.wait_for_console_text(prompt, timeout=300)
             client.wait_for_open_port(2222, host)
             client.succeed(f"echo ${passphrase} | timeout 60 {ssh} -tt -p 2222 root@{host}")
-            wait_console(unlocked, 120)
+            machine.wait_for_console_text(unlocked, timeout=120)
             machine.wait_for_unit("multi-user.target")
 
         with subtest("with the TPM enrolled, root unlocks without a passphrase"):
             # Secure Boot's state (PCR 7), and PCR 15 before the volume key is measured into it
             machine.succeed(f"PASSWORD=${passphrase} systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7+15:sha256={'0' * 64} {root}")
             reboot()
-            wait_console(unlocked, 120)
+            machine.wait_for_console_text(unlocked, timeout=120)
             machine.wait_for_unit("multi-user.target")
 
         with subtest("the data disk opens after root, through its keyfile"):

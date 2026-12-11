@@ -65,9 +65,9 @@ in {
           StreamLocalBindUnlink = true;
         };
 
-        # TODO(NC-27): authorizedKeysInHomedir = false gives this list without mkForce.
-        # Only trust the root-managed authorized_keys.d (populated declaratively below)
-        authorizedKeysFiles = lib.mkForce ["/etc/ssh/authorized_keys.d/%u"];
+        # Only trust the root-managed authorized_keys.d (populated declaratively
+        # below), never ~/.ssh/authorized_keys
+        authorizedKeysInHomedir = false;
 
         knownHosts = knownHosts ssh-keys;
       };

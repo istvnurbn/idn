@@ -1,6 +1,32 @@
 {
   den.aspects.media-cli = {
-    os = {pkgs, ...}: let
+    os = {
+      lib,
+      pkgs,
+      ...
+    }: let
+      # nixpkgs builds abcde for Linux only; on macOS it runs with two fixes.
+      # nixpkgs' abcde.conf swaps abcde's macOS reader (cddafs, which copies
+      # tracks off the mounted disc) for cd-paranoia, which can't open a
+      # mounted disc ("Resource busy"). abcde unmounts the disc to read its
+      # ID, then mounts it again for cddafs, and finds no tracks: so never
+      # remount; the disc stays unmounted until the eject. And abcde ejects
+      # with `diskutil eject <disk> 0`, whose 0 diskutil (macOS 27.2) rejects.
+      abcde =
+        if pkgs.stdenv.hostPlatform.isDarwin
+        then
+          pkgs.abcde.overrideAttrs (old: {
+            postPatch =
+              (old.postPatch or "")
+              + ''
+                substituteInPlace abcde \
+                  --replace-fail 'diskutil mount "''${CDROM#/dev/}"' ': no remount (iDN)' \
+                  --replace-fail 'diskutil eject "''${CDROM#/dev/}" 0' 'diskutil eject "''${CDROM#/dev/}"'
+              '';
+            meta = old.meta // {platforms = old.meta.platforms ++ lib.platforms.darwin;};
+          })
+        else pkgs.abcde;
+
       readConf = ''
         read_conf() {
             # shellcheck source=/dev/null
@@ -24,7 +50,7 @@
 
       rip-cd = pkgs.writeShellApplication {
         name = "rip-cd";
-        runtimeInputs = with pkgs; [abcde coreutils gnugrep ncurses];
+        runtimeInputs = [abcde] ++ (with pkgs; [coreutils gnugrep ncurses]);
         # no errexit: a failed abcde or encode makes `wait` return non-zero,
         # which would kill the script before it reports the error
         bashOptions = ["nounset" "pipefail"];
@@ -308,7 +334,7 @@
       };
     in {
       environment.systemPackages = with pkgs; [
-        abcde
+        abcde # the let binding above: shadows pkgs.abcde
         cddiscid
         exiftool
         ffmpeg-full
