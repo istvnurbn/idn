@@ -59,6 +59,7 @@ Run `just` to see the full list.
 - `vm-samba`: the LAN's shares. Guests write to public and only read media, steve writes to media and torrents, and SMB listens on the LAN interface only.
 - `install-hardlinks`: on the real data-disk layout, a download is hardlinked into the media folders as the services' own users and through a bind mount the way a container sees it.
 - `no-test-keys`: no host trusts one of nixpkgs' snakeoil SSH keys or takes an initrd secret or SSH host key from the Nix store.
+- `nyx-kernel`: a host's CachyOS kernel is the one Nyx's own flake builds, so it comes from Nyx's cache instead of compiling on the host.
 
 To drive a VM test by hand, start its interactive driver, then in its Python prompt boot the machines and open a shell on one:
 

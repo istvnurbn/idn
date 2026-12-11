@@ -58,6 +58,7 @@ istvnurbn's dendritic nixconfig: one Nix flake for every machine in the fleet (m
 | `install-impermanence-root`, `install-impermanence-root-luks`, `install-data` | the disko layouts install, boot and mount as declared, one `subvol=` per mount; `install-impermanence-root` builds from nixpkgs-unstable like vermilion, the `-luks` one from stable |
 | `install-hardlinks` | parallax's data layout hardlinks as the services' own users, through one bind mount |
 | `no-test-keys` | no host trusts a snakeoil SSH key or takes an initrd secret or host key from the store |
+| `nyx-kernel` | a host's CachyOS kernel is the one Nyx builds, so it comes from Nyx's cache |
 | `picard-ini-filter`, `abcde-names` | the Picard.ini filter in both directions, also under dash and nawk; abcde names files the way Picard's naming script does |
 | `treefmt`, `check-flake-file` | formatting; `flake.nix` is what flake-file would write |
 

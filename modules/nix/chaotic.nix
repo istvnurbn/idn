@@ -23,10 +23,8 @@
       # would import a second time, so the same derivations. A host built from
       # nixpkgs-unstable (vermilion) already has that pin as pkgs, so they go on
       # pkgs; other hosts use the pkgs.unstable copy. Decided from modulesPath:
-      # reading final here would recurse.
-      # TODO(NC-31): check that vermilion's kernel is the one in Nyx's cache.
-      # shortcut: skips nyx-overlay's cache-friendly.nix; if the cachyos kernel
-      # starts building locally after an update, check what that file changed
+      # reading final here would recurse. checks/nyx-kernel.nix fails once a
+      # host's CachyOS kernel stops matching Nyx's, so stops hitting its cache.
       nixpkgs.overlays = [
         (final: _:
           inputs.chaotic.utils.applyOverlay {
