@@ -3,8 +3,8 @@
 # per run, and one more when it's fine again; that a peer is reported down
 # only after two failed checks, once, and back up when it answers again;
 # that a certificate that can't be checked alerts once, and once more when
-# it's fine; and that the credentials come from the secrets files. SMART
-# needs real disks, so it isn't run here.
+# it's fine; and that the credentials come from the secrets file, through
+# sops-nix. SMART needs real disks, so it isn't run here.
 #
 #   nix build .#checks.x86_64-linux.vm-alerts -L
 {
@@ -15,6 +15,14 @@
 }: let
   pkgs = inputs.nixpkgs.legacyPackages.x86_64-linux;
   vmTest = import ./_vm-test.nix {inherit inputs lib;};
+
+  # The test's secrets file: Pushover's credentials, encrypted at build time
+  # to a throwaway age key, for sops-nix to decrypt at boot as on a host
+  ageKey = pkgs.runCommand "age-key" {nativeBuildInputs = [pkgs.age];} "age-keygen -o $out";
+  secretsFile = pkgs.runCommand "vm-alerts.yaml" {nativeBuildInputs = [pkgs.age pkgs.sops];} ''
+    printf 'pushover-token: token-from-file\npushover-user: user-from-file\n' >plain.yaml
+    sops encrypt --age "$(age-keygen -y ${ageKey})" plain.yaml >$out
+  '';
 
   fakePushover = pkgs.writeText "fake-pushover.py" ''
     import http.server
@@ -54,8 +62,29 @@ in {
         };
       };
       extraModules = [
+        inputs.sops-nix.nixosModules.sops
         ({nodes, ...}: {
           systemd.globalEnvironment.PUSHOVER_API = "http://${nodes.client.networking.primaryIPAddress}:8000/";
+
+          # What the alerts aspect declares from a host's secrets file
+          sops = {
+            defaultSopsFile = secretsFile;
+            secrets = {
+              pushover-token = {};
+              pushover-user = {};
+            };
+            # sops-nix won't take a key from the store, which every user can
+            # read: a copy in /run, made before it decrypts, does for a test
+            age.keyFile = "/run/age/key.txt";
+            # The file is built, so checking it at evaluation would build it
+            # there, an x86_64 build even on the Mac. sops-nix still decrypts
+            # it at boot, which is what the test is after.
+            validateSopsFiles = false;
+          };
+          system.activationScripts = {
+            age-key = lib.stringAfter ["specialfs"] "install -D -m 400 ${ageKey} /run/age/key.txt";
+            setupSecrets.deps = ["age-key"];
+          };
         })
       ];
 
@@ -69,9 +98,6 @@ in {
         machine.wait_for_unit("multi-user.target")
         # The tests start the checks themselves
         machine.succeed("systemctl stop alert-disk.timer alert-peer.timer alert-certs.timer")
-        machine.succeed("install -d -m 700 /run/secrets")
-        machine.succeed("printf token-from-file > /run/secrets/pushover-token")
-        machine.succeed("printf user-from-file > /run/secrets/pushover-user")
 
         with subtest("a full disk alerts once, then once more when it's fine"):
             machine.succeed("fallocate -l $(( $(df --output=avail -B1 / | tail -1) - $(df --output=size -B1 / | tail -1) / 20 )) /fill")

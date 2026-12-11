@@ -103,9 +103,6 @@ in {
           virtualisation = {
             vlans = [1 2];
             memorySize = 2048;
-            # TODO(NC-28): see checks/docker.nix.
-            # The aspect's btrfs storage driver needs a btrfs /var/lib/docker
-            docker.storageDriver = lib.mkForce "overlay2";
           };
           security.pki.certificateFiles = ["${tls}/cert.pem"];
 
@@ -138,10 +135,14 @@ in {
 
           # What sops renders into headscale.env on the real host
           systemd.services.headscale.environment.HEADSCALE_DNS_NAMESERVERS_GLOBAL = "192.0.2.53";
-          # A path string, not the derivation: 26.11's Headplane module
-          # recurses into its settings, and into a derivation's stdenv
-          services.headplane.settings.server.cookie_secret_path =
-            lib.mkForce "${pkgs.writeText "cookie-secret" "01234567890123456789012345678901"}";
+          # Headplane comes on with the host's secrets file, which the test
+          # has none of: it brings its own cookie secret. A path string, not
+          # the derivation: 26.11's Headplane module recurses into its
+          # settings, and into a derivation's stdenv.
+          services.headplane = {
+            enable = lib.mkForce true;
+            settings.server.cookie_secret_path = "${pkgs.writeText "cookie-secret" "01234567890123456789012345678901"}";
+          };
         })
       ];
 

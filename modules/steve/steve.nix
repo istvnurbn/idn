@@ -22,6 +22,11 @@
       '';
     in {
       users.users.${user.name} = {
+        # Declared rather than allocated, so other modules can read it:
+        # moonshine finds /run/user/<uid> by it. 1000 is what each NixOS host
+        # allocated anyway, steve being its first normal user. Not on macOS,
+        # where steve is 501.
+        uid = 1000;
         extraGroups = [
           "audio"
           "cdrom"

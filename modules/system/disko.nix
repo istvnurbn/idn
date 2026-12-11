@@ -139,10 +139,19 @@ in {
   };
 
   den.aspects.disko-btrfs-data = {
-    settings.device = lib.mkOption {
-      type = lib.types.str;
-      example = "/dev/disk/by-id/nvme-...";
-      description = "Data disk, as a /dev/disk/by-id path";
+    settings = {
+      device = lib.mkOption {
+        type = lib.types.str;
+        example = "/dev/disk/by-id/nvme-...";
+        description = "Data disk, as a /dev/disk/by-id path";
+      };
+      # Declared here once: nas-data lays its folders out under it and samba
+      # shares them (also on vm-samba, which has no data disk)
+      mountpoint = lib.mkOption {
+        type = lib.types.str;
+        default = "/mnt/data";
+        description = "Where the data disk is mounted";
+      };
     };
 
     nixos = {
@@ -183,7 +192,7 @@ in {
                   "data"
                   "-f"
                 ];
-                mountpoint = "/mnt/data";
+                inherit (host.settings.disko-btrfs-data) mountpoint;
                 # A missing key or disk shouldn't stop the boot
                 mountOptions = ["compress=zstd" "noatime" "nofail"];
               };

@@ -143,12 +143,8 @@
       services.moonshine = {
         enable = true;
 
+        # Its uid comes from users.users.<user>.uid (steve/steve.nix)
         user = user.name;
-        # TODO(NC-28): declare steve's uid once (steve.nix) and drop this option, so
-        # upstream derives it.
-        # Locates /run/user/<uid>. Upstream derives it from users.users.<user>.uid,
-        # which we leave allocated; first normal user gets 1000 (`id -u`).
-        uid = 1000;
 
         # An idle Moonlight client polls the HTTPS port every 5s, logging a
         # WARN for every dropped TLS probe.

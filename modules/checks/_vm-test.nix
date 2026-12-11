@@ -25,11 +25,29 @@
       nodes =
         nodes
         // {
-          machine = {
+          machine = {config, ...}: {
             imports = modules ++ extraModules;
             # The nix aspect puts the repo itself in the registry, which
             # would re-run every test on every commit
             nix.registry = lib.mkForce {};
+
+            # The docker aspect's btrfs storage driver needs a btrfs
+            # /var/lib/docker, and the VM's own disk is ext4: Docker gets a
+            # disk of its own, formatted at first boot, so the tests run the
+            # driver the hosts run
+            virtualisation = lib.mkIf config.virtualisation.docker.enable {
+              emptyDiskImages = [
+                {
+                  size = 4096;
+                  driveConfig.deviceExtraOpts.serial = "docker";
+                }
+              ];
+              fileSystems."/var/lib/docker" = {
+                device = "/dev/disk/by-id/virtio-docker";
+                fsType = "btrfs";
+                autoFormat = true;
+              };
+            };
           };
         };
     };

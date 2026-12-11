@@ -11,7 +11,8 @@
 #   SMART        smartd's warnings, as they happen             (settings)
 #
 # Failed container updates are Watchtower's to report (docker repos).
-# The Pushover app token and user key come from secrets/<host>.yaml.
+# The Pushover app token and user key come from secrets/<host>.yaml: until
+# the host has that file there's no one to tell, and no check runs.
 {lib, ...}: {
   den.aspects.alerts = {
     settings = {
@@ -46,16 +47,20 @@
       cfg = host.settings.alerts;
       hostSecrets = import ../system/_host-secrets.nix host;
 
-      # TODO(NC-28): config.sops.secrets.pushover-*.path, not copied paths.
-      # The credentials are read from sops-nix's files by curl itself, so
-      # they never show up in argv. PUSHOVER_API only exists for the VM test.
+      # Declared at the bottom once the secrets file exists; vm-alerts
+      # declares its own
+      secrets = config.sops.secrets;
+      enabled = secrets ? pushover-token && secrets ? pushover-user;
+
+      # curl reads the credentials from sops-nix's files itself, so they
+      # never show up in argv. PUSHOVER_API only exists for the VM test.
       pushover = pkgs.writeShellApplication {
         name = "pushover";
         runtimeInputs = [pkgs.curl];
         text = ''
           curl -fsS --retry 3 --max-time 20 -o /dev/null \
-            -F "token=</run/secrets/pushover-token" \
-            -F "user=</run/secrets/pushover-user" \
+            -F "token=<${secrets.pushover-token.path}" \
+            -F "user=<${secrets.pushover-user.path}" \
             --form-string "title=${host.name}: $1" \
             --form-string "message=''${2:-$1}" \
             --form-string "priority=''${3:-0}" \
@@ -78,7 +83,7 @@
       };
     in
       {
-        systemd.services = {
+        systemd.services = lib.mkIf enabled {
           alert-disk = check "disk" "hourly" [pkgs.coreutils pkgs.systemd] ''
             # One line per filesystem, however many subvolumes it's mounted as
             df --output=source,pcent,target -t btrfs -t ext4 -t vfat -t xfs |
@@ -132,7 +137,7 @@
           '');
         };
 
-        services.smartd = lib.mkIf cfg.smart {
+        services.smartd = lib.mkIf (enabled && cfg.smart) {
           enable = true;
           # Off, so the module adds none of its own notifiers and our -M exec counts
           notifications.wall.enable = false;

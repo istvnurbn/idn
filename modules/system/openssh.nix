@@ -3,6 +3,11 @@
   lib,
   ...
 }: let
+  # headscale's MagicDNS domain, as hosts.nix sets it for semaphore, which
+  # runs headscale. Should headscale move, this fails to evaluate rather than
+  # go stale.
+  tailnetDomain = den.hosts.x86_64-linux.semaphore.settings.headscale.baseDomain;
+
   # Fleet hosts that publish a host key, from the ssh-roster pipe: the same
   # set for NixOS (services.openssh) and nix-darwin (programs.ssh), so hexley
   # trusts the fleet's host keys too.
@@ -10,13 +15,12 @@
     lib.listToAttrs (map (e:
       lib.nameValuePair e.source.host.name {
         publicKey = e.value.host;
-        # .tail: the MagicDNS name, for ssh over the tailnet (headscale's
-        # baseDomain in hosts.nix). No 100.64.x addresses: headscale hands
-        # those out, and the repo doesn't know them.
+        # The MagicDNS name, for ssh over the tailnet. No 100.64.x
+        # addresses: headscale hands those out, and the repo doesn't know
+        # them.
         extraHostNames = [
           "${e.source.host.name}.local"
-          # TODO(NC-28): derive the domain from headscale's baseDomain (hosts.nix).
-          "${e.source.host.name}.tail.ittaspajtatanc.hu"
+          "${e.source.host.name}.${tailnetDomain}"
         ];
       }) (lib.filter (e: e.value ? host) ssh-keys))
     // {

@@ -13,9 +13,6 @@
   lib,
   ...
 }: let
-  # TODO(NC-28): see server/nas-data.nix.
-  root = "/mnt/data"; # nas-data's folders
-
   # What every share had on the old NAS: hidden dot files, symlinks
   # followed (within the share), new files group-writable and folders setgid
   common = {
@@ -48,6 +45,8 @@ in {
       ...
     }: let
       lan = host.settings.samba.interface;
+      # nas-data's folders
+      root = host.settings.disko-btrfs-data.mountpoint;
     in {
       services.samba = {
         enable = true;

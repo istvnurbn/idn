@@ -50,8 +50,8 @@ istvnurbn's dendritic nixconfig: one Nix flake for every machine in the fleet (m
 | --- | --- |
 | `host-<name>` | each host of this platform builds |
 | `vm-server`, `vm-internet-facing` | the server aspects and their hardening, next to a client |
-| `vm-docker` | an unaddressed port stays on loopback, `denyForwarded` keeps other machines off, egress works, the host reaches internal networks |
-| `vm-alerts` | disk, peer and certificate alerts, each once per state change, against a stand-in Pushover |
+| `vm-docker` | on the btrfs storage driver: an unaddressed port stays on loopback, `denyForwarded` keeps other machines off, egress works, the host reaches internal networks |
+| `vm-alerts` | disk, peer and certificate alerts, each once per state change, against a stand-in Pushover, credentials through sops-nix |
 | `vm-tailnet` | headscale registration, an exit node past Docker's forward deny, the resolver from headscale's environment, Headplane, atuin, Docker after the module lock |
 | `vm-samba` | the shares' rights; SMB on the LAN interface only |
 | `vm-boot-chain` | Secure Boot through lanzaboote, the `hu` passphrase prompt, initrd SSH, TPM unlock, the data keyfile, hibernate and resume |
@@ -72,9 +72,10 @@ istvnurbn's dendritic nixconfig: one Nix flake for every machine in the fleet (m
 - A host's VM (`vmVariant`) sets `impermanence.vmRoot = true`: a plain root with no wipe and no resume device.
 - `tailscale0` is trusted, so per-interface rules only need the LAN NICs. `docker-stack` opens no ports: each host opens 80 and 443 itself. server-base sets no bootloader (each server includes `boot`) and turns fontconfig off; an aspect that draws text, like the kiosk, turns it back on.
 - `server-internet-facing` locks kernel modules after boot, so anything needed later must load at boot (`tailscale` preloads `xt_connmark`). parallax goes without it: the kiosk loads Bluetooth and gamepad modules on hotplug.
-- VM tests build on `checks/_vm-test.nix`; its `extraModules` get the `nodes` argument.
+- VM tests build on `checks/_vm-test.nix`; its `extraModules` get the `nodes` argument. A test machine with Docker gets its own btrfs disk at `/var/lib/docker`, so it runs the hosts' btrfs storage driver.
+- Derive a value, don't copy it: the data disk's mountpoint is `host.settings.disko-btrfs-data.mountpoint` (nas-data and samba read it), steve's uid is declared once in `steve/steve.nix` (1000, NixOS only), and the tailnet's MagicDNS domain is semaphore's `headscale.baseDomain` (`system/openssh.nix` reads it).
 - Picard.ini has a git clean/smudge filter, `picard-local` (`modules/steve/picard-ini-filter.sh`, defined in `dotfiles/gitconfig`). Each machine's own lines stay out of commits. The script stays POSIX sh and one-true-awk, for macOS. Picard stores paths literally, as `/Users/steve/…`: NixOS links `/Users` to `/home` (`apps/media.nix`). Its plugins are pinned in `steve/picard-settings.nix`: remove one there, not in Picard. The `idn` registry's copy of the repo leaves Picard.ini out, so the MusicBrainz login never reaches a closure. Only `setup_wizard_completed` and `tutorial_steps_shown` are shared, so a change to them is real and belongs on main.
-- headscale and Headplane turn OIDC on only when the host's secrets file exists and both client IDs are set in `hosts.nix`.
+- headscale and Headplane turn OIDC on only when the host's secrets file exists and both client IDs are set in `hosts.nix`. Headplane itself (it needs its cookie secret) and the alerts' checks (they need Pushover's credentials) run only once that file exists. Read a secret's path as `config.sops.secrets.<name>.path`, never `/run/secrets/<name>`.
 - Role users, and the secrets their containers read, are named for what they do (`svc-media`, `svc-dash-keys/series`), never the app: iDN is public, sops leaves key names readable, and the app-to-role map lives in FLEET.md and the docker repos. Exempt: semaphore's apps (DNS and certificate logs name them anyway), docker-stack's Traefik and Watchtower, and the data folders (`media/metube`).
 - LUKS: the root is always partlabel `disk-main-root`, opened as `/dev/mapper/crypted`. The TPM unlocks it only on hosts with `secure-boot`, sealed to PCR 7 and an empty PCR 15. A host with `luks-ssh-unlock` needs its wired NIC's driver in `boot.initrd.availableKernelModules` (`igc`): the initrd has wired DHCP only. `secure-boot` hosts lose the unsigned memtest86+ and netboot.xyz entries, and `plymouth` hides the boot menu: press a key during boot to show it.
 - `deploy-safety` stops a switch when the hostname differs from the config's. For an intended rename, run `echo <new-name> | sudo tee /run/expected-hostname` on the target first.

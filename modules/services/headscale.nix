@@ -45,10 +45,9 @@ in {
     }: let
       cfg = host.settings.headscale;
       hostSecrets = import ../system/_host-secrets.nix host;
-      # TODO(NC-28): use config.sops.secrets.<name>.path, and keep Headplane's
-      # cookie_secret_path behind hostSecrets.exists like the other secrets.
-      # sops-nix's default paths; declared below once the secrets file exists
-      secret = name: "/run/secrets/${name}";
+      # Declared below once the secrets file exists, so read only behind
+      # hostSecrets.exists
+      secret = name: config.sops.secrets.${name}.path;
       oidc = clientId: hostSecrets.exists && cfg.issuer != null && clientId != null;
       secrets = [
         "headscale-oidc-secret"
@@ -109,11 +108,13 @@ in {
             services.headplane = {
               # 127.0.0.1:3000, runs as the headscale user. It reads headscale's
               # config (read-only from the store) and talks to its API.
-              enable = true;
+              # It won't start without its cookie secret (the module asserts
+              # one is set), so it comes on with the host's secrets file.
+              enable = hostSecrets.exists;
               settings = {
                 server = {
                   base_url = "https://${cfg.domain}";
-                  cookie_secret_path = secret "headplane-cookie-secret";
+                  cookie_secret_path = lib.mkIf hostSecrets.exists (secret "headplane-cookie-secret");
                 };
                 # An API key from `headscale apikeys create`, made after install.
                 # OIDC logins need it; the API-key login form stays as the fallback.

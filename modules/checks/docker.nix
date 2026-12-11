@@ -34,11 +34,6 @@ in {
           '';
         };
       };
-      # TODO(NC-28): give the test VMs a btrfs /var/lib/docker, or set this once in
-      # _vm-test.nix (tailnet.nix repeats it).
-      # The aspect's btrfs storage driver needs a btrfs /var/lib/docker; the
-      # VM's disk is ext4
-      extraModules = [{virtualisation.docker.storageDriver = lib.mkForce "overlay2";}];
 
       testScript = {nodes, ...}: let
         host = nodes.machine.networking.hostName;
@@ -48,6 +43,8 @@ in {
 
         start_all()
         machine.wait_for_unit("docker.service")
+        # The aspect's own driver, on the disk _vm-test.nix gives Docker
+        assert machine.succeed("docker info -f '{{.Driver}}'").strip() == "btrfs"
         machine.succeed("docker load < ${probe}")
         client.wait_for_open_port(8000)
 
