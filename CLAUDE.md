@@ -69,6 +69,7 @@ istvnurbn's dendritic nixconfig: one Nix flake for every machine in the fleet (m
 - Per-interface firewall rules take iptables wildcards: `networking.firewall.interfaces."br-+"`.
 - impermanence creates the parents of persisted folders as root; fix their owner with tmpfiles `d` lines (see `moonlight-kiosk`).
 - Persist a folder, not a single file, for an app that replaces its file by rename (hence `CLAUDE_CONFIG_DIR`). A file Nix puts inside a persisted folder is hidden by the bind mount: point the app at another path (`ATUIN_KEY_PATH`). Whatever is read before impermanence mounts takes `persistPath host path` (`system/_persist-path.nix`). `~/.zsh_history` isn't persisted on purpose: atuin keeps the history.
+- zsh reads `~/.zshrc`, linked to `steve/dotfiles/zshrc`; home-manager's zsh is off for steve, so `home.sessionVariables` reach no shell: set a variable in the OS's `environment.variables`.
 - A host's VM (`vmVariant`) sets `impermanence.vmRoot = true`: a plain root with no wipe and no resume device.
 - `tailscale0` is trusted, so per-interface rules only need the LAN NICs. `docker-stack` opens no ports: each host opens 80 and 443 itself. server-base sets no bootloader (each server includes `boot`) and turns fontconfig off; an aspect that draws text, like the kiosk, turns it back on.
 - `server-internet-facing` locks kernel modules after boot, so anything needed later must load at boot (`tailscale` preloads `xt_connmark`). parallax goes without it: the kiosk loads Bluetooth and gamepad modules on hotplug.

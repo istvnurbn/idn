@@ -67,7 +67,8 @@
         den.batteries.define-user
         # Makes user admin (wheel and networkmanager)
         den.batteries.primary-user
-        # Sets shell for user at OS and HM level
+        # Sets shell for user at OS and HM level; steve/dotfiles.nix turns
+        # the HM half off for steve
         (den.batteries.user-shell "zsh")
         den.batteries.hostname
         # flake inputs with the system pre-selected

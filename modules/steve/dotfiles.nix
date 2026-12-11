@@ -11,6 +11,7 @@
       linkedPaths = [
         ".abcde.conf"
         ".gitconfig"
+        ".zshrc"
 
         # Claude Code writes settings.json in place, so the link survives; never
         # link plugins/installed_plugins.json, which every plugin update swaps for
@@ -36,19 +37,16 @@
         ".local/share/mc/skins/catppuccin.ini"
       ];
     in {
-      home.file =
-        lib.genAttrs linkedPaths (path: {
-          source = dotsLink (lib.removePrefix "." path);
-        })
-        // {
-          # TODO(NC-30): stop fighting home-manager's zsh: source this file from
-          # programs.zsh.initContent, or don't enable home-manager's zsh for steve.
-          # Keep this key as "./.zshrc", not ".zshrc": home-manager's own
-          # zsh integration (enabled via user-shell "zsh") writes to that
-          # same key. Matching it exactly lets our file win instead of the
-          # two silently fighting over the same file on disk.
-          "./.zshrc".source = dotsLink "zshrc";
-        };
+      # zsh reads the linked ~/.zshrc alone, so home-manager's zsh stays off,
+      # though user-shell "zsh" turns it on (dendritic.nix). On, its .zshrc
+      # adds a second compinit and its own history options, and xdg.enable
+      # would move zsh to ~/.config/zsh (ZDOTDIR), past the link. Off, zsh
+      # skips home.sessionVariables: set variables in environment.variables.
+      programs.zsh.enable = lib.mkForce false;
+
+      home.file = lib.genAttrs linkedPaths (path: {
+        source = dotsLink (lib.removePrefix "." path);
+      });
     };
   };
 }
