@@ -35,6 +35,7 @@
       atuin-server
     ];
 
+    # Published to the fleet's SSH roster (see system/openssh.nix)
     ssh-keys.host = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKMLR0A0CZhXwfR2I5b/4ApMRkcjJg7QDVLjDjJ35GBn";
 
     nixos = {

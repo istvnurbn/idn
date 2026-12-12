@@ -58,8 +58,8 @@
       moonlight-kiosk
     ];
 
-    # ssh-keys.host: parallax's host key, published to the fleet once it's
-    # installed (MIGRATION.md)
+    # Published to the fleet's SSH roster (see system/openssh.nix)
+    ssh-keys.host = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPTy7myqqGJBXUfv048DsovwXIjUog60LR4GQWuLDFsy";
 
     nixos = {
       host,
@@ -72,13 +72,18 @@
       lib.mkMerge ([
           {
             boot = {
+              # What nixos-generate-config found at the install (2026-12-12),
+              # plus usb_storage and igc.
               initrd.availableKernelModules = [
                 "xhci_pci"
+                "thunderbolt"
                 "ahci"
                 "nvme"
                 "usbhid"
                 "usb_storage"
+                "uas"
                 "sd_mod"
+                "rtsx_pci_sdmmc"
                 # Wired NIC, for the initrd's SSH fallback (luks-ssh-unlock)
                 "igc"
               ];
