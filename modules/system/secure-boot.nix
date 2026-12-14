@@ -32,6 +32,13 @@
       # lanzaboote installs and signs its own systemd-boot
       boot.loader.systemd-boot.enable = lib.mkForce false;
 
+      # No boot menu editor, as NixOS recommends: it lets anyone at the console
+      # boot with init=/bin/sh. lanzaboote writes its loader.conf from this
+      # option. Its stub already ignores an edited command line under Secure
+      # Boot, so this covers the time before the keys are enrolled, or with
+      # Secure Boot off.
+      boot.loader.systemd-boot.editor = false;
+
       boot.lanzaboote = {
         enable = true;
         pkiBundle = "/var/lib/sbctl";
