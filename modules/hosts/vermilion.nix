@@ -15,7 +15,10 @@
       disko-btrfs-data
 
       boot
+      secure-boot
       impermanence
+      luks
+      luks-ssh-unlock
       sops
       deploy-safety
 
