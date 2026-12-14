@@ -1,6 +1,6 @@
 {inputs, ...}: {
   den.hosts.aarch64-darwin.hexley = {
-    # nixpkgs-unstable through the darwin input (nix/nix-darwin.nix), Home
+    # nixpkgs-unstable through the darwin input (flake-inputs.nix), Home
     # Manager to match.
     home-manager.module = inputs.home-manager-unstable.darwinModules.home-manager;
     users.steve = {};

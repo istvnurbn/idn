@@ -18,6 +18,15 @@
 
   config.flake-file = {
     inputs = {
+      # den builds every darwin host with darwin.lib.darwinSystem, as it reads
+      # home-manager. master, on nixpkgs-unstable: hexley, the only Mac, runs
+      # unstable (hosts.nix). nix-darwin's release branches refuse any other
+      # nixpkgs release. darwin-rebuild and the other darwin-* tools come with
+      # it (system.tools).
+      darwin = {
+        url = "github:nix-darwin/nix-darwin";
+        inputs.nixpkgs.follows = "nixpkgs-unstable";
+      };
       flake-parts = {
         url = "github:hercules-ci/flake-parts";
         inputs.nixpkgs-lib.follows = "nixpkgs-lib";

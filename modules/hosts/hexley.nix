@@ -1,7 +1,6 @@
 {den, ...}: {
   den.aspects.hexley = {
     includes = with den.aspects; [
-      nix-darwin
       darwin-defaults
 
       nix
