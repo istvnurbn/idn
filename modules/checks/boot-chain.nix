@@ -33,8 +33,8 @@
   passphrase = "yzsecret";
 
   # The script makes the swapfile on a fresh filesystem the same way every
-  # time, so its resume offset is pinned here and checked by the test, as
-  # NC-01 re-reads it on vermilion
+  # time, so its resume offset is pinned here and checked by the test, as a
+  # host's resumeOffset is re-read after install (system/disko.nix)
   resumeOffset = 61440;
 
   vm = {

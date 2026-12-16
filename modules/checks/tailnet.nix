@@ -9,7 +9,7 @@
 # It asserts that
 #   - both register with pre-auth keys, and the server keeps nodivert and its
 #     exit-node offer after `tailscale up` (once tailscaled-set runs again),
-#   - with the starting policy (MIGRATION.md: headscale's policy is in its
+#   - with the starting policy (headscale's policy is in its
 #     database, and without one there's no internet through exit nodes) and
 #     the exit node on, the client reaches the internet host over IPv4
 #     and IPv6 past the forward deny, and loses it when turned off,
@@ -51,7 +51,7 @@
     jwks_uri = "${issuer}/jwks";
   });
 
-  # The tailnet's first policy, as MIGRATION.md sets it: every node reaches
+  # The tailnet's first policy, as set in Headplane: every node reaches
   # every node, and the internet through the exit nodes
   policy = pkgs.writeText "policy.hujson" ''
     {

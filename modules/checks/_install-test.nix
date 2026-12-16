@@ -97,7 +97,7 @@
                     assert subvols == [], f"a whole-filesystem mount has no subvol=: {line}"
                 missing = [o for o in want["options"] if o not in options]
                 assert not missing, f"{missing} missing: {line}"
-            # What the kernel mounted, as NC-01 checks on vermilion
+            # What the kernel mounted, not only what fstab says
             assert "subvol=/root" in machine.succeed("findmnt -no OPTIONS /").strip().split(",")
 
         ${extraChecks}
