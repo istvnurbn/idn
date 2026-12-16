@@ -106,7 +106,7 @@
       "cv08": true, // Alternative r
       "cv11": true, // Alternative f
       "cv32": true, // Alternative italic f
-      "cv33": true, // Alternative italic x
+      "cv33": true, // Alternative italic i and j
       "cv34": true, // Alternative italic k
       "cv35": true, // Alternative italic l
       "cv36": true, // Alternative italic x

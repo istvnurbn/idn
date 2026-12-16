@@ -66,8 +66,6 @@ in {
               settings = {
                 server_url = "https://${cfg.domain}";
                 policy.mode = "database";
-                # Prefixes, SQLite and Tailscale's public DERP map are the
-                # module's defaults; the embedded DERP server stays off.
                 dns = {
                   base_domain = cfg.baseDomain;
                   # NextDNS without a profile. The profile's URL is a secret:

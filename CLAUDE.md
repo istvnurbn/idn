@@ -32,7 +32,7 @@ istvnurbn's dendritic nixconfig: one Nix flake for every machine in the fleet (m
 | `just check` | `nix flake check .`: this platform's hosts (`host-*`), `treefmt`, `check-flake-file`, and on Linux every VM test |
 | `just build`, `test`, `boot`, `switch` | `nh os …` (`nh darwin …` on macOS) |
 | `just rollback`, `info`, `repl`, `clean` | generations, a REPL, garbage collection |
-| `just bump-stable 26.11` | move the stable inputs, once every 26.11 branch exists; a new stable input also needs its branch check in this recipe |
+| `just bump-stable 27.05` | move the stable inputs, once every 27.05 branch exists; a new stable input also needs its branch check in this recipe |
 | `nix shell idn#<pkg>`, `idn#unstable.<pkg>` | a package from iDN's pinned nixpkgs, with iDN's nixpkgs config |
 | `nix build .#checks.x86_64-linux.<name> -L` | one check |
 | `nix run '.#checks.x86_64-linux.<name>.driverInteractive'` | drive a VM test by hand: `start_all()`, `machine.shell_interact()` |

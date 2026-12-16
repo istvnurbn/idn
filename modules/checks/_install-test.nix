@@ -82,7 +82,7 @@
             for swapfile in swapfiles:
                 assert swapfile in active, f"{swapfile} isn't swapped on: {active}"
 
-        with subtest("fstab names each subvolume once (F-12)"):
+        with subtest("fstab names each subvolume once"):
             for line in machine.succeed("cat /etc/fstab").splitlines():
                 fields = line.split()
                 if line.startswith("#") or len(fields) < 4 or fields[2] != "btrfs":

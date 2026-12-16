@@ -1,8 +1,8 @@
 # Secrets
 
-iDN keeps its secrets in [`shared.yaml`](shared.yaml), encrypted with [sops](https://github.com/getsops/sops). The values are encrypted with one data key, and the data key is encrypted for every recipient in [`.sops.yaml`](../.sops.yaml) at the repo root. Hosts decrypt them at activation with [sops-nix](https://github.com/Mic92/sops-nix), set up in [`modules/system/sops.nix`](../modules/system/sops.nix).
+iDN keeps its secrets in this folder, encrypted with [sops](https://github.com/getsops/sops): [`shared.yaml`](shared.yaml) for every host, and `<host>.yaml` for one host's own ([`semaphore.yaml`](semaphore.yaml), [`parallax.yaml`](parallax.yaml)), which the `sops` aspect makes that host's default `sopsFile`. Each file's values are encrypted with its own data key, and the data key is encrypted for every recipient that file's creation rule lists in [`.sops.yaml`](../.sops.yaml) at the repo root. Hosts decrypt them at activation with [sops-nix](https://github.com/Mic92/sops-nix), set up in [`modules/system/sops.nix`](../modules/system/sops.nix).
 
-Today the file holds one secret, `steve-password`: the hash of `steve`'s login password. Every user of a host that includes `sops` gets their password from a `<user>-password` entry here (SSH logins use keys instead).
+`shared.yaml` holds `steve-password`, the hash of `steve`'s login password, and `atuin-key`, atuin's encryption key. Every user of a host that includes `sops` gets their password from a `<user>-password` entry there (SSH logins use keys instead).
 
 ## Who can decrypt
 
@@ -22,7 +22,7 @@ Run everything from the repo root, since sops looks for `.sops.yaml` in the curr
 nix shell --inputs-from . nixpkgs#sops nixpkgs#mkpasswd
 ```
 
-To check that `shared.yaml` is encrypted for exactly the keys in `.sops.yaml`, run `sops updatekeys secrets/shared.yaml`. If they match, it says "already up to date", even without a key.
+To check that each file is encrypted for exactly the keys its creation rule in `.sops.yaml` lists, run `for f in secrets/*.yaml; do sops updatekeys "$f"; done`. If they match, it says "already up to date", even without a key.
 
 ## Everyday tasks
 
@@ -66,19 +66,19 @@ Do this for a new host before it clones iDN (step 5 of [idn-primer](https://gith
 1. Get its public key:
    - a host: `ssh steve@<host> cat /etc/ssh/ssh_host_ed25519_key.pub`
    - a machine you edit secrets from: its `~/.ssh/id_ed25519.pub`
-2. In `.sops.yaml`, add it under `keys`, below the matching comment, with an anchor (`- &<name> ssh-ed25519 AAAA…`), and add `*<name>` to the creation rule's `age:` list. A reinstalled host's new key replaces its old entry.
-3. Re-encrypt. Check that the `+++` line it shows is the new key, then answer `y`:
+2. In `.sops.yaml`, add it under `keys`, below the matching comment, with an anchor (`- &<name> ssh-ed25519 AAAA…`), and add `*<name>` to the `age:` list of each creation rule it should read: every rule for a machine you edit secrets from, `shared.yaml`'s and its own file's for a host. A reinstalled host's new key replaces its old entry.
+3. Re-encrypt every file whose rule changed. Check that the `+++` line each shows is the new key, then answer `y`:
 
    ```sh
-   sops updatekeys secrets/shared.yaml
+   for f in secrets/*.yaml; do sops updatekeys "$f"; done
    ```
 
 4. Commit and push.
 
 ### Remove a recipient
 
-1. Delete its entry in `.sops.yaml` and its anchor in the creation rule.
-2. Re-encrypt: `sops updatekeys -y secrets/shared.yaml`.
+1. Delete its entry in `.sops.yaml` and its anchor in every creation rule.
+2. Re-encrypt: `for f in secrets/*.yaml; do sops updatekeys -y "$f"; done`.
 3. If its private key might be in someone else's hands, that isn't enough: go on with [A machine is lost or stolen](#a-machine-is-lost-or-stolen) from step 2. Otherwise, for example a host you retired and wiped, commit and push.
 
 ## The emergency key
@@ -94,7 +94,7 @@ An age key whose private half lives only in your password manager, so you can re
    ```
 
 2. Save the whole output in your password manager. Make sure you can open the password manager on a brand-new device without any of your current machines, with its password and 2FA backup codes kept somewhere else. Otherwise the key is out of reach exactly when you need it.
-3. In `.sops.yaml`, add the public key (`age1…`) under `keys`, and `*emergency` to the creation rule's `age:` list:
+3. In `.sops.yaml`, add the public key (`age1…`) under `keys`, and `*emergency` to every creation rule's `age:` list:
 
    ```yaml
    keys:
@@ -103,7 +103,7 @@ An age key whose private half lives only in your password manager, so you can re
      - &emergency age1…
    ```
 
-4. Re-encrypt with `sops updatekeys secrets/shared.yaml`. The `+++` line is the `age1…` key.
+4. Re-encrypt with `for f in secrets/*.yaml; do sops updatekeys "$f"; done`. The `+++` line is the `age1…` key.
 5. Test the copy in your password manager, not the one on your screen. The throwaway `HOME` hides your machine's own keys, which sops would otherwise use without telling you:
 
    ```sh
@@ -134,10 +134,11 @@ The install itself doesn't need the secrets. Only making the new host a recipien
 2. On the target as `steve`, clone iDN (the primer's step 5.3), add the host to iDN, and add its host key to `.sops.yaml` as in [Add a recipient](#add-a-recipient).
 3. Re-encrypt, one of two ways:
    - **With the emergency key:** [use it](#use-it) to run `sops updatekeys secrets/shared.yaml`.
-   - **Without it:** rebuild the file. Encrypting only needs the public keys already in `.sops.yaml`, and the file's one secret is your password's hash, which you can make again. If your other machines are only out of reach, keep their entries and type your current password. If they're lost or stolen, delete their entries first, type a new password, and afterwards go on with [A machine is lost or stolen](#a-machine-is-lost-or-stolen) from step 3.
+   - **Without it:** rebuild the file. Encrypting only needs the public keys already in `.sops.yaml`, and the file's two secrets can be made again: your password's hash, and `atuin-key`, the content of `~/.local/share/atuin/key` on hexley or loophole. If your other machines are only out of reach, keep their entries and type your current password. If they're lost or stolen, delete their entries first, type a new password, and afterwards go on with [A machine is lost or stolen](#a-machine-is-lost-or-stolen) from step 3.
 
      ```sh
-     hash=$(mkpasswd -m yescrypt) && printf 'steve-password: %s\n' "$hash" |
+     read -rs key   # paste the content of ~/.local/share/atuin/key, then Enter
+     hash=$(mkpasswd -m yescrypt) && printf 'steve-password: %s\natuin-key: %s\n' "$hash" "$key" |
        sops encrypt --filename-override secrets/shared.yaml --output secrets/shared.yaml /dev/stdin
      ```
 
@@ -150,17 +151,16 @@ The install itself doesn't need the secrets. Only making the new host a recipien
 
 Treat every key on it as exposed: its user key, its host key, and every account signed in on it. If your password manager was signed in, that includes the emergency key: make a new one first ([Set it up](#set-it-up), steps 1–2) and swap it in at step 1.
 
-1. In `.sops.yaml`, delete the machine's entries and their anchors in the creation rule.
+1. In `.sops.yaml`, delete the machine's entries and their anchors in every creation rule.
 2. On a machine that can still decrypt, or with the [emergency key](#use-it), drop the machine's access, replace the data key, and change your password:
 
    ```sh
-   sops updatekeys -y secrets/shared.yaml
-   sops rotate -i secrets/shared.yaml
+   for f in secrets/*.yaml; do sops updatekeys -y "$f" && sops rotate -i "$f"; done
    hash=$(mkpasswd -m yescrypt) && printf '"%s"' "$hash" |
      sops set --value-stdin secrets/shared.yaml '["steve-password"]'
    ```
 
-   `updatekeys` removes the lost key's copy of the data key but keeps the data key itself, which the lost key may already have opened; `rotate` replaces it. The password has to change because the lost key still opens every old version of this file in git history, and this repo is public. Any other secret in the file needs changing at its source too, such as a token reissued. If nothing can decrypt the file any more, [rebuild it](#installing-a-host-when-no-machine-can-decrypt) with a new password instead: that does all three.
+   `updatekeys` removes the lost key's copy of the data key but keeps the data key itself, which the lost key may already have opened; `rotate` replaces it. The password has to change because the lost key still opens every old version of the files it could read in git history, and this repo is public. Any other secret in those files needs changing at its source too, such as a host's tokens reissued. If nothing can decrypt the file any more, [rebuild it](#installing-a-host-when-no-machine-can-decrypt) with a new password instead: that does all three.
 
 3. Remove its keys everywhere else they're trusted:
    - its `ssh-keys` in `modules/hosts/<host>.nix`, which every host trusts
@@ -175,7 +175,7 @@ Treat every key on it as exposed: its user key, its host key, and every account 
 A lost key may turn up in someone else's hands, so treat both the same.
 
 1. Make a new one: [Set it up](#set-it-up), steps 1–2.
-2. In `.sops.yaml`, replace the old `age1…` key under `&emergency` with the new one. To drop the emergency key altogether, delete the entry and its anchor instead.
+2. In `.sops.yaml`, replace the old `age1…` key under `&emergency` with the new one. To drop the emergency key altogether, delete the entry and its anchor in every creation rule instead.
 3. On a machine that can still decrypt, run the commands of [A machine is lost or stolen](#a-machine-is-lost-or-stolen), step 2.
 4. Test the new key ([Set it up](#set-it-up), step 5), then delete the old one from your password manager.
 5. Commit, push, and `just switch` on every host that includes `sops`, so the new password applies.

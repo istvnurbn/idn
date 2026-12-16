@@ -57,11 +57,11 @@
   };
 in {
   den.hosts.x86_64-linux = {
-    # vermilion's root: btrfs subvolumes, / wiped at every boot. After the
-    # layout checks it writes files, reboots and checks what the wipe
-    # removed and what /persist kept, in / and in steve's home. Built from
-    # unstable like vermilion (hosts.nix); the luks variant keeps the wipe
-    # tested on stable.
+    # The impermanent root, without LUKS: btrfs subvolumes, / wiped at every
+    # boot. After the layout checks it writes files, reboots and checks what
+    # the wipe removed and what /persist kept, in / and in steve's home. Built
+    # from unstable like vermilion (hosts.nix); the luks variant keeps the
+    # wipe tested on stable.
     install-impermanence-root = lib.mkMerge [
       (installTest {
         nixpkgs = inputs.nixpkgs-unstable;

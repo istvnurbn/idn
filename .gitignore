@@ -18,7 +18,7 @@ Thumbs.db
 result
 result-*
 
-# Disk of the host VM (README: run-vermilion-vm)
+# Disk of the host VM (modules/checks/README.md: run-vermilion-vm)
 *.qcow2
 
 .direnv

@@ -53,8 +53,8 @@
       };
       services.udev.packages = [pkgs.game-devices-udev-rules];
 
-      # TODO(NC-09): SDL 3.4.20 (26.11) fixed the race below; after the install,
-      # test the first stream after boot without these two overrides.
+      # TODO(NC-09): SDL 3.4.20 (26.11) fixed the race below; test the first
+      # stream after boot without these two overrides.
       # Start PipeWire at login instead of on first use, so the audio devices
       # are ready before Moonlight first opens audio. (That race crashed
       # Moonlight's first stream after boot on SDL before 3.4.20.)

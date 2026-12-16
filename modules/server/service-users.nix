@@ -4,9 +4,9 @@
 #
 # The names say what a service does, not what it is: iDN is public, so
 # which app runs as which user lives in each host's private docker repo.
-# The numbers come from parallax's old nas-users.nix where the role
-# existed, so its restored appdata keeps its owners. 512 and 514 are
-# retired; don't reuse them.
+# The numbers are parallax's old ones where the role existed, so its
+# restored appdata keeps its owners. 512 and 514 are retired; don't reuse
+# them.
 {lib, ...}: let
   roles = {
     svc-proxy = 501; # reverse proxy
@@ -53,7 +53,6 @@ in {
         homelab.gid = 1337;
       };
 
-    # System users get no shell and no home by default
     users.users =
       lib.mapAttrs (name: uid: {
         isSystemUser = true;

@@ -22,8 +22,6 @@
         # cargoSetupHook sets ZSTD_SYS_USE_PKG_CONFIG and xtask's zstd-sys
         # finds no libzstd. nixpkgs' build skips xtask and is in the cache.
         package = pkgs.openlogi;
-        # Starts openlogi-agent with graphical-session.target by default.
-        launchAtLogin = true;
       };
     };
 
