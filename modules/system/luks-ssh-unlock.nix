@@ -33,6 +33,11 @@ in {
     keyDir = persistPath host "/etc/secrets/initrd";
     userKeys = lib.concatMap (u: u.openssh.authorizedKeys.keys) (lib.attrValues config.users.users);
   in {
+    # The VM (build-vm) boots its kernel without a boot loader to add the host
+    # key to its initrd, and an assertion keeps the key out of the store: the
+    # VM goes without initrd SSH.
+    virtualisation.vmVariant.boot.initrd.network.ssh.enable = lib.mkVMOverride false;
+
     boot.initrd = {
       # The initrd knows the hostname, so a router that registers DHCP names
       # resolves it.
