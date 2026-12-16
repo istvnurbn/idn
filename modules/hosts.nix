@@ -50,7 +50,9 @@
       alerts = {
         peer = "parallax";
         # Every public name; they're in Certificate Transparency logs anyway
-        certHosts = map (n: "${n}ittaspajtatanc.hu") ["" "www." "id." "budget." "sts." "atuin." "headscale." "reverse-proxy."];
+        certHosts =
+          map (n: "${n}ittaspajtatanc.hu") ["" "www." "id." "budget." "sts." "atuin." "headscale." "reverse-proxy."]
+          ++ ["azkomgecc.com" "www.azkomgecc.com"];
       };
     };
   };

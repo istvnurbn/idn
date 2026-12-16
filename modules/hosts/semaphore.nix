@@ -94,6 +94,13 @@
         group = "users";
         mode = "0755";
       }
+      # azkomgecc's, the same way (semaphore-docker/azkomgecc/README.md)
+      {
+        directory = "/srv/azkomgecc";
+        user = "steve";
+        group = "users";
+        mode = "0755";
+      }
     ];
   };
 }
