@@ -132,6 +132,48 @@
               "--advertise-routes=10.0.10.10/32"
             ];
           }
+
+          # The multi-room audio server of parallax-docker, on the host network:
+          # it finds the speakers over mDNS, and they connect back to it
+          {
+            # Its role user, here rather than in service-users, which gives every
+            # server every role. TODO(NC-38)
+            users.groups.svc-audio.gid = 519;
+            users.users.svc-audio = {
+              isSystemUser = true;
+              uid = 519;
+              group = "svc-audio";
+              # Reads media/music on the data disk
+              extraGroups = ["homelab"];
+            };
+
+            # Its ports, on the LAN only (tailscale0 is trusted already). Each
+            # one's source is cited in its parallax-docker stack.
+            networking.firewall.interfaces.${cfg.lan} = {
+              allowedTCPPorts = [
+                8095 # web UI and API, also behind Traefik
+                8097 # stream server: the speakers pull the audio from it
+                8927 # Sendspin
+                39831 # AirPlay remote control (DACP): the first free port from 39831
+              ];
+              allowedUDPPorts = [
+                5353 # mDNS (avahi opens it too)
+                # AirPlay 2's PTP timing. It runs as svc-audio, which may bind
+                # them since docker-stack makes ports from 80 up unprivileged.
+                319
+                320
+              ];
+              # AirPlay's NTP timing and RTP control sockets take whatever port
+              # the kernel hands out (ip_local_port_range, 32768-60999), and the
+              # speakers start those flows
+              allowedUDPPortRanges = [
+                {
+                  from = 32768;
+                  to = 60999;
+                }
+              ];
+            };
+          }
         ]
         # What the apps in parallax-docker read, named by role (Traefik's and
         # Watchtower's are docker-stack's).
