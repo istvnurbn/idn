@@ -14,6 +14,12 @@
 
       programs.partition-manager.enable = true;
 
+      # Hide disko's LUKS partitions (disk-main-root, disk-data-data) from
+      # Dolphin's sidebar: their unlocked filesystems already show as nixos and data.
+      services.udev.extraRules = ''
+        SUBSYSTEM=="block", ENV{ID_FS_TYPE}=="crypto_LUKS", ENV{ID_PART_ENTRY_NAME}=="disk-*", ENV{UDISKS_IGNORE}="1"
+      '';
+
       xdg.portal = {
         enable = true;
         config.common.default = "kde";
