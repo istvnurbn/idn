@@ -193,6 +193,11 @@
             // {
               title = "Steam Big Picture";
               command = [steam "steam://open/bigpicture"];
+              # Without one, Moonlight shows a blank tile. Sunshine's Steam box art.
+              boxart = pkgs.fetchurl {
+                url = "https://raw.githubusercontent.com/LizardByte/Sunshine/adcf2cd5a353e3c720b8f4a6e8c7f06c4be96420/src_assets/common/assets/steam.png";
+                hash = "sha256-7VmxNOZFl7rrEJo1Z618KZNud9AHQ5ilrSNgb7SNMQg=";
+              };
               # gamescope's -e, so Steam's overlay and focus work. The Steam
               # scanner always turns it on for its games.
               steam_integration = true;

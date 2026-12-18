@@ -126,9 +126,10 @@
       # vainfo, to check hardware decoding
       environment.systemPackages = [pkgs.libva-utils];
 
-      # Impermanence creates the parents of the folders kept below as root;
-      # give them back to moonlight so Qt and WirePlumber can write next to them
-      systemd.tmpfiles.rules = map (d: "d /home/moonlight/${d} 0755 moonlight users -") [".config" ".local" ".local/state"];
+      # Impermanence creates the home and the parents of the folders kept below
+      # as root; give them back to moonlight so Qt, WirePlumber and Moonlight's
+      # box art cache (~/.cache) can write there
+      systemd.tmpfiles.rules = map (d: "d /home/moonlight/${d} 0755 moonlight users -") ["" ".config" ".local" ".local/state"];
     };
 
     # Pairing, settings and audio defaults
