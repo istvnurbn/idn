@@ -6,7 +6,8 @@
 }: {
   # Upstream's flake tracks main, ahead of nixpkgs. Its own nixpkgs only
   # builds its packages/devShells; the NixOS module builds against host pkgs.
-  # moonshine moves fast and nixpkgs' own package lags; revisit if that changes.
+  # TODO(NC-39): nixpkgs' 0.22.0 stalls a stream once a gamepad connects (its
+  # inputtino pads); main's own uhid pads work. Move to nixpkgs past 0.22.0.
   flake-file.inputs.moonshine = {
     url = "github:hgaiser/moonshine";
     inputs.nixpkgs.follows = "nixpkgs-unstable";
@@ -218,10 +219,6 @@
         };
       };
     };
-
-    # Upstream's module, unlike nixpkgs', does not add `input` (virtual
-    # gamepads for streamed games); steve/steve.nix already does.
-    provides.to-users.user.extraGroups = ["moonshine"];
 
     persistHome = {
       directories = [

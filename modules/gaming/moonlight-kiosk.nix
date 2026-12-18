@@ -45,19 +45,15 @@
       };
       environment.sessionVariables.LIBVA_DRIVER_NAME = "iHD";
 
-      # Controllers: Steam hardware and uinput for Steam Input, and the
-      # udev rules for other gamepads
-      hardware = {
-        steam-hardware.enable = true;
-        uinput.enable = true;
-      };
+      # Controllers: these rules give the seat's user the gamepads' hidraw
+      # nodes (Valve's too, so no steam-hardware), which SDL reads. Moonlight
+      # only reads controllers and creates none, so it needs no uinput.
       services.udev.packages = [pkgs.game-devices-udev-rules];
 
-      # TODO(NC-09): SDL 3.4.20 (26.11) fixed the race below; test the first
-      # stream after boot without these two overrides.
       # Start PipeWire at login instead of on first use, so the audio devices
-      # are ready before Moonlight first opens audio. (That race crashed
-      # Moonlight's first stream after boot on SDL before 3.4.20.)
+      # are ready before Moonlight first opens audio. Without it the first
+      # stream after boot has no audio ("Could not connect PulseAudio stream"
+      # on SDL 3.4.20; older SDL crashed Moonlight instead).
       systemd.user.services = {
         pipewire.wantedBy = ["default.target"];
         pipewire-pulse.wantedBy = ["default.target"];
@@ -65,8 +61,12 @@
 
       users.users.moonlight = {
         isNormalUser = true;
-        extraGroups = ["audio" "input" "render" "uinput" "video"];
+        extraGroups = ["audio" "input" "render" "video"];
       };
+
+      # No getty on tty1, rather than a Conflicts= on it: getty.target wants
+      # autovt@tty1, so a switch can start it again, which would stop Moonlight.
+      systemd.services."autovt@tty1".enable = false;
 
       # Moonlight on tty1, without a compositor. Cage has no HDR support.
       systemd.services.moonlight-kms = {
@@ -74,12 +74,10 @@
         after = [
           "systemd-user-sessions.service"
           "systemd-logind.service"
-          "getty@tty1.service"
           "network-online.target"
           "systemd-resolved.service"
         ];
         wants = ["dbus.socket" "systemd-logind.service" "network-online.target"];
-        conflicts = ["getty@tty1.service"];
         wantedBy = ["multi-user.target"];
         # Don't kill a running stream on nixos-rebuild switch
         restartIfChanged = false;
