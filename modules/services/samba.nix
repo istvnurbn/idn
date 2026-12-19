@@ -1,4 +1,4 @@
-# Samba on the data disk (server/nas-data.nix), for the LAN only:
+# Samba on the data disk (server/nas-data.nix), for the LAN and the tailnet:
 #
 #   public    /mnt/data/public    everyone reads and writes, as the guest tango
 #   media     /mnt/data/media     everyone reads, steve writes
@@ -66,7 +66,12 @@ in {
               "map to guest" = "bad user";
               "guest account" = "tango";
 
-              # The LAN only: not the tailnet, not Docker's bridges
+              # The LAN address only, not Docker's bridges. Tailnet devices
+              # reach it too, through the route parallax advertises to
+              # 10.0.10.10/32: the packets come in on tailscale0 (trusted), and
+              # Linux delivers them to a socket bound to that address whatever
+              # interface they arrive on. Away from home, the Files app uses
+              # smb://10.0.10.10 as it does on the LAN.
               interfaces = "lo ${lan}";
               "bind interfaces only" = "yes";
 
