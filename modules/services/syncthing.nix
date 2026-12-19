@@ -24,7 +24,7 @@
   deviceIds = {
     vermilion = "J7YUIUL-DDCDCVS-IBILFT7-UD2E27U-E5SNJ6U-VVW2QFO-Q3VPEJY-PYEYNQY";
     hexley = "Q6VALOG-QEIW7ZO-KZPS56W-GJEOLPP-SUEPBAQ-QQ3637W-GTJW6L6-333RAQB";
-    parallax = null;
+    parallax = "C2UGDE2-PXOPCYI-7RWVR5J-CMLEOAC-INAL3E2-H5KKZAP-NOMQEA3-FU7V2QU";
   };
 
   # Every other device with an ID, and the folder shared with them
