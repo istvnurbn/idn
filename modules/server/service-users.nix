@@ -2,6 +2,9 @@
 # its own user with its own group (GID = UID), so a service's files and
 # processes are its alone and keep their owner across reinstalls.
 #
+# The UIDs live here, once; each host lists the roles its containers run as
+# (settings.service-users.roles in hosts.nix) and gets only those users.
+#
 # The names say what a service does, not what it is: iDN is public, so
 # which app runs as which user lives in each host's private docker repo.
 # The numbers are parallax's old ones where the role existed, so its
@@ -25,6 +28,7 @@
     svc-update = 516; # container updater
     svc-socket-ro = 517; # read-only Docker socket proxy
     svc-socket-update = 518; # the updater's Docker socket proxy
+    svc-audio = 519; # music player
     svc-budget = 520;
     svc-id = 521; # identity provider
     svc-web = 522; # static website
@@ -43,23 +47,35 @@
     "svc-media"
     "svc-grab"
     "svc-music"
+    "svc-audio"
   ];
 in {
-  den.aspects.service-users.nixos = {
-    users.groups =
-      lib.mapAttrs (_: gid: {inherit gid;}) roles
-      // {
-        # The data disk's shared group, the same GID as before
-        homelab.gid = 1337;
-      };
+  den.aspects.service-users = {
+    settings.roles = lib.mkOption {
+      type = lib.types.listOf (lib.types.enum (lib.attrNames roles));
+      default = [];
+      example = ["svc-proxy" "svc-update"];
+      description = "The role users this host's containers run as";
+    };
 
-    users.users =
-      lib.mapAttrs (name: uid: {
-        isSystemUser = true;
-        inherit uid;
-        group = name;
-        extraGroups = lib.optional (lib.elem name dataRoles) "homelab";
-      })
-      roles;
+    nixos = {host, ...}: let
+      mine = lib.getAttrs host.settings.service-users.roles roles;
+    in {
+      users.groups =
+        lib.mapAttrs (_: gid: {inherit gid;}) mine
+        // {
+          # The data disk's shared group, the same GID as before
+          homelab.gid = 1337;
+        };
+
+      users.users =
+        lib.mapAttrs (name: uid: {
+          isSystemUser = true;
+          inherit uid;
+          group = name;
+          extraGroups = lib.optional (lib.elem name dataRoles) "homelab";
+        })
+        mine;
+    };
   };
 }

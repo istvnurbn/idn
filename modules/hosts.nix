@@ -36,6 +36,8 @@
         swapSize = "4G";
       };
       tailscale.exitNode = true;
+      # docker-stack's four, then the apps of semaphore-docker
+      service-users.roles = ["svc-proxy" "svc-update" "svc-socket-ro" "svc-socket-update" "svc-budget" "svc-id" "svc-web" "svc-app"];
       docker = {
         denyForwarded = true;
         admins = ["steve"];
@@ -73,6 +75,26 @@
       };
       disko-btrfs-data.device = "/dev/disk/by-id/ata-Samsung_SSD_870_EVO_4TB_S758NX0Y105147W";
       tailscale.exitNode = true;
+      # docker-stack's four, then the apps of parallax-docker
+      service-users.roles = [
+        "svc-proxy"
+        "svc-update"
+        "svc-socket-ro"
+        "svc-socket-update"
+        "svc-dash"
+        "svc-files"
+        "svc-index"
+        "svc-movies"
+        "svc-series"
+        "svc-subs"
+        "svc-download"
+        "svc-download-db"
+        "svc-download-ui"
+        "svc-media"
+        "svc-grab"
+        "svc-music"
+        "svc-audio"
+      ];
       docker.admins = ["steve"];
       samba.interface = lan;
       alerts = {

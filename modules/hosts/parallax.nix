@@ -136,19 +136,9 @@
           # The multi-room audio server of parallax-docker, on the host network:
           # it finds the speakers over mDNS, and they connect back to it
           {
-            # Its role user, here rather than in service-users, which gives every
-            # server every role. TODO(NC-38)
-            users.groups.svc-audio.gid = 519;
-            users.users.svc-audio = {
-              isSystemUser = true;
-              uid = 519;
-              group = "svc-audio";
-              # Reads media/music on the data disk
-              extraGroups = ["homelab"];
-            };
-
-            # Its ports, on the LAN only (tailscale0 is trusted already). Each
-            # one's source is cited in its parallax-docker stack.
+            # It runs as svc-audio (service-users). Its ports, on the LAN only
+            # (tailscale0 is trusted already); each one's source is cited in its
+            # parallax-docker stack.
             networking.firewall.interfaces.${cfg.lan} = {
               allowedTCPPorts = [
                 8095 # web UI and API, also behind Traefik

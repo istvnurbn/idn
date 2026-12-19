@@ -58,6 +58,8 @@ in {
           swapSize = "256M";
         };
         disko-btrfs-data.device = "/dev/vdb";
+        # The two users the checks above act as
+        service-users.roles = ["svc-download" "svc-series"];
       };
     }
   ];
