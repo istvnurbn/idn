@@ -116,9 +116,13 @@ in {
           ++ extraModules
           ++ [
             layoutChecks
-            # The nix aspect puts the repo itself in the registry, which
-            # would re-run every test on every commit
-            {nix.registry = lib.mkForce {};}
+            # The nix aspect puts the repo itself in the registry, and
+            # dendritic.nix the commit, which would re-run every test on
+            # every commit
+            {
+              nix.registry = lib.mkForce {};
+              system.configurationRevision = lib.mkForce null;
+            }
           ];
       }))
     .config

@@ -7,7 +7,8 @@ ref: let
   hosts = flake.nixosConfigurations // flake.darwinConfigurations;
   # The nix aspect registers a copy of the repo itself (registry.idn), so any
   # edit, even to a README, changes every host. Pin it; the VM tests drop
-  # the registry for the same reason (checks/_vm-test.nix).
+  # the registry for the same reason (checks/_vm-test.nix). The same for the
+  # commit in system.configurationRevision (dendritic.nix).
   pinned = host:
     (host.extendModules {
       modules = [
@@ -16,6 +17,7 @@ ref: let
             type = "path";
             path = "/idn";
           };
+          system.configurationRevision = lib.mkForce null;
         }
       ];
     }).config.system.build.toplevel.drvPath;

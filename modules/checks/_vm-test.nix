@@ -27,9 +27,11 @@
         // {
           machine = {config, ...}: {
             imports = modules ++ extraModules;
-            # The nix aspect puts the repo itself in the registry, which
-            # would re-run every test on every commit
+            # The nix aspect puts the repo itself in the registry, and
+            # dendritic.nix the commit, which would re-run every test on
+            # every commit
             nix.registry = lib.mkForce {};
+            system.configurationRevision = lib.mkForce null;
 
             # The docker aspect's btrfs storage driver needs a btrfs
             # /var/lib/docker, and the VM's own disk is ext4: Docker gets a

@@ -28,6 +28,20 @@
       "github.com".publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl";
     };
 
+  # Deploys (just deploy, from vermilion) never go over the tailnet: a change
+  # to Tailscale or headscale could cut it mid-deploy. semaphore by its
+  # public IPv4 (its apex A record), parallax by its static LAN address
+  # (hosts/parallax.nix). HostKeyAlias keeps the roster's host keys. NixOS
+  # only: hexley can be away from home, and doesn't deploy.
+  deployRoutes = ''
+    Host semaphore
+      HostName 178.104.35.171
+      HostKeyAlias semaphore
+    Host parallax
+      HostName 10.0.10.10
+      HostKeyAlias parallax
+  '';
+
   # Every key the fleet publishes for one user, whichever host it's on.
   userKeys = name: ssh-keys:
     lib.concatMap (e: lib.toList (e.value.users.${name} or [])) ssh-keys;
@@ -81,6 +95,8 @@ in {
       };
 
       users.users.${user.name}.openssh.authorizedKeys.keys = userKeys user.name ssh-keys;
+
+      programs.ssh.extraConfig = deployRoutes;
     };
 
     # git's allowed signers (gpg.ssh.allowedSignersFile in dotfiles/gitconfig):

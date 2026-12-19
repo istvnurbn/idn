@@ -48,6 +48,8 @@
     default = {
       darwin = {
         system.stateVersion = 6;
+        # darwin-version --configuration-revision: the commit hexley runs
+        system.configurationRevision = inputs.self.rev or inputs.self.dirtyRev or null;
         # Every host, with or without the nix aspect; pkgs.unstable copies it
         nixpkgs.config = config.idn.nixpkgsConfig;
       };
@@ -56,6 +58,9 @@
         nixpkgs.config = config.idn.nixpkgsConfig;
         # Hosts installed on a later release override this in their aspect
         system.stateVersion = lib.mkDefault "26.05";
+        # nixos-version --configuration-revision: the commit a host runs, so
+        # a deploy (just deploy) can be checked against main
+        system.configurationRevision = inputs.self.rev or inputs.self.dirtyRev or null;
         users.mutableUsers = false;
         # Hungarian keyboard on every console, including the initrd's
         # passphrase prompt and VM windows

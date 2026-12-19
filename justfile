@@ -30,6 +30,24 @@ bump-stable version:
     just write
     nix flake update --flake . nixpkgs home-manager nixos-wsl
 
+# Linux only: hexley can't build x86_64-linux, and vermilion isn't always on
+# Deploy a server from pushed main: activate, check a fresh SSH login, then make it the boot default
+[linux]
+deploy host:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    [[ -z $(git status --porcelain) ]] || { echo "deploy: commit first" >&2; exit 1; }
+    git fetch -q origin main
+    [[ $(git rev-parse HEAD) == $(git rev-parse origin/main) ]] || { echo "deploy: push first" >&2; exit 1; }
+    flags=(. -H {{ host }} --target-host {{ host }})
+    nh os test "${flags[@]}"
+    # Only once a new login works does the new system become the boot
+    # default; until then a reboot brings back the old one
+    ssh -o ConnectTimeout=10 {{ host }} true \
+        || { echo "deploy: fresh SSH failed. Reboot {{ host }} to get the old system back" >&2; exit 1; }
+    nh os boot "${flags[@]}"
+    ssh {{ host }} nixos-version --configuration-revision
+
 # Perform a manual clean (garbage collect and wipe-history)
 clean *args:
     nh clean all {{ args }}

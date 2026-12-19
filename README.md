@@ -48,6 +48,17 @@ just rollback   # go back a generation
 
 Run `just` to see the full list.
 
+## Deploying a server
+
+`just deploy <host>`, on vermilion, deploys semaphore or parallax from a clean checkout of pushed `main`: `nh os test`, then a fresh SSH login, and only if that works `nh os boot`. If the new system breaks SSH, reboot the host: the old system is still the boot default. semaphore is reached over its public address and parallax over the LAN, never the tailnet. Docker Compose changes stay manual (`docker compose up -d` in `/docker`). Afterwards `nixos-version --configuration-revision` on the host names the commit it runs.
+
+Traps:
+
+- A kernel or initrd change applies only after a reboot, and semaphore then waits for its SSH LUKS unlock (`ssh -p 2222 root@<its IPv4>`).
+- parallax's own kernel or initrd change waits for its TPM, or its unlock on the console or `ssh -p 2222 root@10.0.10.10`.
+- A change to Docker's own config restarts every container: Traefik and PocketID on semaphore, Plex and the kiosk on parallax.
+- Hetzner's web console is semaphore's last resort. If lockouts keep happening, switch it to deploy-rs, whose magic rollback undoes a deploy that loses SSH.
+
 ## Checks
 
 `just check` builds every host of the current platform and, on Linux, boots the VM tests: the server hardening, Docker's firewall, the tailnet, the encrypted boot chain, the disk layouts' installs and more. [`modules/checks/README.md`](modules/checks/README.md) says what each one proves, how to run one alone and how to drive its VMs by hand.
