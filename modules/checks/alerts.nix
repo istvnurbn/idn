@@ -1,7 +1,10 @@
 # Alerts VM test (server/alerts.nix): the client plays Pushover's API and
 # a watched peer. It asserts that a disk over 85 % sends one alert, not one
 # per run, and one more when it's fine again; that a peer is reported down
-# only after two failed checks, once, and back up when it answers again;
+# only after two failed checks, once, and back up when it answers again,
+# and that a peer that answers only through DERP counts as up (the client
+# coordinates a tailnet with headscale's own DERP, and the machine drops
+# direct UDP from it, as after an ISP reconnect);
 # that a certificate that can't be checked alerts once, and once more when
 # it's fine; and that the credentials come from the secrets file, through
 # sops-nix. SMART needs real disks, so it isn't run here.
@@ -24,6 +27,13 @@
     sops encrypt --age "$(age-keygen -y ${ageKey})" plain.yaml >$out
   '';
 
+  # TLS for the client's headscale and its DERP, as Traefik serves them
+  tls = pkgs.runCommand "tls" {nativeBuildInputs = [pkgs.openssl];} ''
+    mkdir $out
+    openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -days 365 -nodes \
+      -out $out/cert.pem -keyout $out/key.pem -subj /CN=client -addext subjectAltName=DNS:client
+  '';
+
   fakePushover = pkgs.writeText "fake-pushover.py" ''
     import http.server
     import re
@@ -44,7 +54,52 @@ in {
   den.hosts.x86_64-linux.vm-alerts = lib.mkMerge [
     (vmTest {
       nodes.client = {
-        networking.firewall.allowedTCPPorts = [443 8000 8001];
+        networking.firewall = {
+          allowedTCPPorts = [443 8000 8001 8443];
+          allowedUDPPorts = [3478];
+        };
+        security.pki.certificateFiles = ["${tls}/cert.pem"];
+        services.tailscale.enable = true;
+        # The tailnet's coordinator, with its own DERP and STUN: no internet here
+        services.headscale = {
+          enable = true;
+          settings = {
+            server_url = "https://client:8443";
+            dns = {
+              base_domain = "tail.test";
+              override_local_dns = false;
+            };
+            derp = {
+              urls = [];
+              server = {
+                enabled = true;
+                region_id = 999;
+                stun_listen_addr = "0.0.0.0:3478";
+              };
+            };
+          };
+        };
+        # 443 is the certificate test's until headscale needs it: nginx
+        # takes 8443, and the tailnet reaches it there
+        services.nginx = {
+          enable = true;
+          virtualHosts.client = {
+            onlySSL = true;
+            listen = [
+              {
+                addr = "0.0.0.0";
+                port = 8443;
+                ssl = true;
+              }
+            ];
+            sslCertificate = "${tls}/cert.pem";
+            sslCertificateKey = "${tls}/key.pem";
+            locations."/" = {
+              proxyPass = "http://127.0.0.1:8080";
+              proxyWebsockets = true;
+            };
+          };
+        };
         systemd.services = {
           pushover = {
             wantedBy = ["multi-user.target"];
@@ -64,6 +119,8 @@ in {
       extraModules = [
         inputs.sops-nix.nixosModules.sops
         ({nodes, ...}: {
+          security.pki.certificateFiles = ["${tls}/cert.pem"];
+          services.tailscale.enable = true;
           systemd.globalEnvironment.PUSHOVER_API = "http://${nodes.client.networking.primaryIPAddress}:8000/";
 
           # What the alerts aspect declares from a host's secrets file
@@ -88,7 +145,9 @@ in {
         })
       ];
 
-      testScript = ''
+      testScript = {nodes, ...}: ''
+        import json
+
         def pushed():
             return client.succeed("cat /tmp/pushover.log 2>/dev/null || true")
 
@@ -98,6 +157,24 @@ in {
         machine.wait_for_unit("multi-user.target")
         # The tests start the checks themselves
         machine.succeed("systemctl stop alert-disk.timer alert-peer.timer alert-certs.timer")
+
+        with subtest("both join the client's tailnet, and only DERP links them"):
+            # Direct UDP from the client is dropped (STUN aside), so no direct
+            # path forms and every ping goes through DERP. In raw: tailscaled
+            # puts its own accept for its port at the top of INPUT
+            for ipt, addr in [("iptables", "${nodes.client.networking.primaryIPAddress}"), ("ip6tables", "${nodes.client.networking.primaryIPv6Address}")]:
+                machine.succeed(f"{ipt} -w -t raw -I PREROUTING -p udp -s {addr} ! --sport 3478 -j DROP")
+            client.wait_for_unit("headscale.service")
+            client.wait_for_open_port(8443)
+            client.succeed("headscale users create test")
+            key = json.loads(client.succeed("headscale preauthkeys create --user 1 --reusable -o json"))["key"]
+            for node in [client, machine]:
+                node.wait_for_unit("tailscaled.service")
+                node.succeed(f"tailscale up --login-server https://client:8443 --auth-key {key} --accept-dns=false")
+            machine.wait_until_succeeds("tailscale ping --until-direct=false -c 1 client", timeout=60)
+            # tailscale ping's default fails without a direct path, however
+            # many pings DERP answers: the check must not use it
+            machine.fail("tailscale ping -c 3 --timeout 10s client")
 
         with subtest("a full disk alerts once, then once more when it's fine"):
             machine.succeed("fallocate -l $(( $(df --output=avail -B1 / | tail -1) - $(df --output=size -B1 / | tail -1) / 20 )) /fill")
@@ -122,6 +199,13 @@ in {
             machine.succeed("systemctl start alert-peer")
             assert pushed().count("is back up") == 1, pushed()
 
+        with subtest("a peer that answers only through DERP is up"):
+            assert "via DERP" in machine.succeed("tailscale ping --until-direct=false -c 1 client")
+            machine.succeed("systemctl start alert-peer")
+            machine.succeed("systemctl start alert-peer")
+            machine.fail("test -e /run/alerts/peer-fails")
+            assert pushed().count("is down") == 1, pushed()
+
         with subtest("a certificate that can't be checked alerts once, then once more when it's fine"):
             machine.succeed("systemctl start alert-certs")
             machine.succeed("systemctl start alert-certs")
@@ -134,6 +218,7 @@ in {
     })
     {
       settings.alerts = {
+        peer = "client";
         peerUrl = "http://client:8001/";
         certHosts = ["client"];
       };

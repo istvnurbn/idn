@@ -51,7 +51,7 @@ istvnurbn's dendritic nixconfig: one Nix flake for every machine in the fleet (m
 | `host-<name>` | each host of this platform builds |
 | `vm-server`, `vm-internet-facing` | the server aspects and their hardening, next to a client |
 | `vm-docker` | on the btrfs storage driver: an unaddressed port stays on loopback, `denyForwarded` keeps other machines off, egress works, the host reaches internal networks |
-| `vm-alerts` | disk, peer and certificate alerts, each once per state change, against a stand-in Pushover, credentials through sops-nix |
+| `vm-alerts` | disk, peer and certificate alerts, each once per state change (a peer answering only through DERP is up), against a stand-in Pushover, credentials through sops-nix |
 | `vm-tailnet` | headscale registration, an exit node past Docker's forward deny, the resolver from headscale's environment, Headplane, atuin, Docker after the module lock, OIDC once a late issuer answers |
 | `vm-samba` | the shares' rights; SMB on the LAN interface only |
 | `vm-boot-chain` | Secure Boot through lanzaboote, the `hu` passphrase prompt, initrd SSH, TPM unlock, the data keyfile, hibernate and resume |
