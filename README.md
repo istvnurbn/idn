@@ -54,7 +54,7 @@ Run `just` to see the full list.
 
 Traps:
 
-- A kernel or initrd change applies only after a reboot, and semaphore then waits for its SSH LUKS unlock (`ssh -p 2222 root@<its IPv4>`).
+- A kernel, kernel-parameter, initrd or systemd change applies only after a reboot (`just deploy` says when one is waiting), and semaphore then waits for its SSH LUKS unlock (`ssh -p 2222 root@<its IPv4>`).
 - parallax's own kernel or initrd change waits for its TPM, or its unlock on the console or `ssh -p 2222 root@10.0.10.10`.
 - A change to Docker's own config restarts every container: Traefik and PocketID on semaphore, Plex and the kiosk on parallax.
 - Hetzner's web console is semaphore's last resort. If lockouts keep happening, switch it to deploy-rs, whose magic rollback undoes a deploy that loses SSH.

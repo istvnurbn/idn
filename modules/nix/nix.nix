@@ -59,6 +59,9 @@
         systemPackages = with pkgs; [
           nixd
           alejandra
+          # nh diffs a remote host's closures with the target's own dix
+          # (just deploy)
+          dix
         ];
       };
 

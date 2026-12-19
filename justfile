@@ -48,6 +48,12 @@ deploy host:
         || { echo "deploy: fresh SSH failed. Reboot {{ host }} to get the old system back" >&2; exit 1; }
     nh os boot "${flags[@]}"
     ssh {{ host }} nixos-version --configuration-revision
+    # A switch can't swap the running kernel (or its parameters), the initrd
+    # or systemd itself: name what waits for a reboot
+    pending=$(ssh {{ host }} 'new=/nix/var/nix/profiles/system old=/run/booted-system
+        for f in kernel initrd systemd; do [ "$(readlink $old/$f)" = "$(readlink $new/$f)" ] || echo $f; done
+        cmp -s $old/kernel-params $new/kernel-params || echo kernel-params')
+    [[ -z $pending ]] || echo "deploy: reboot {{ host }} to run the new" $pending >&2
 
 # Perform a manual clean (garbage collect and wipe-history)
 clean *args:
