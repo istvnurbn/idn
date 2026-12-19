@@ -105,7 +105,9 @@
 
             up=true
             ${lib.optionalString (cfg.peer != null) ''
-              tailscale ping -c 3 --timeout 10s ${lib.escapeShellArg cfg.peer} >/dev/null 2>&1 || up=false
+              # Any pong counts, relayed or direct: by default tailscale ping
+              # fails when no direct path forms, even if DERP answers every ping
+              tailscale ping -c 3 --until-direct=false --timeout 10s ${lib.escapeShellArg cfg.peer} >/dev/null 2>&1 || up=false
             ''}
             ${lib.optionalString (cfg.peerUrl != null) ''
               curl -fsS --max-time 15 -o /dev/null ${lib.escapeShellArg cfg.peerUrl} || up=false
