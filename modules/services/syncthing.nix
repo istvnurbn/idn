@@ -12,7 +12,7 @@
   # A device without an ID yet is left out.
   deviceIds = {
     vermilion = "J7YUIUL-DDCDCVS-IBILFT7-UD2E27U-E5SNJ6U-VVW2QFO-Q3VPEJY-PYEYNQY";
-    hexley = null;
+    hexley = "Q6VALOG-QEIW7ZO-KZPS56W-GJEOLPP-SUEPBAQ-QQ3637W-GTJW6L6-333RAQB";
   };
 in {
   den.aspects.syncthing = {host, ...}: let
