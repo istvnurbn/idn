@@ -54,6 +54,7 @@
       docker-stack
       nas-data
       samba
+      syncthing-nas
       alerts
       moonlight-kiosk
     ];

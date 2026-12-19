@@ -94,6 +94,7 @@
         "svc-grab"
         "svc-music"
         "svc-audio"
+        "svc-sync"
       ];
       docker.admins = ["steve"];
       samba.interface = lan;

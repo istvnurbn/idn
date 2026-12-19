@@ -33,6 +33,7 @@
     svc-id = 521; # identity provider
     svc-web = 522; # static website
     svc-app = 523; # self-built app
+    svc-sync = 524; # file sync
   };
 
   # These read or write the data disk (nas-data.nix). Files there belong to
