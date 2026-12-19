@@ -31,6 +31,7 @@
       openssh
       shell
       tailscale
+      syncthing
 
       devel
       media-cli
