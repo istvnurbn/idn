@@ -39,7 +39,8 @@ deploy host:
     [[ -z $(git status --porcelain) ]] || { echo "deploy: commit first" >&2; exit 1; }
     git fetch -q origin main
     [[ $(git rev-parse HEAD) == $(git rev-parse origin/main) ]] || { echo "deploy: push first" >&2; exit 1; }
-    flags=(. -H {{ host }} --target-host {{ host }})
+    # sudo asks no password on NixOS; without this nh wants a TTY for it
+    flags=(. -H {{ host }} --target-host {{ host }} --elevation-strategy passwordless)
     nh os test "${flags[@]}"
     # Only once a new login works does the new system become the boot
     # default; until then a reboot brings back the old one
