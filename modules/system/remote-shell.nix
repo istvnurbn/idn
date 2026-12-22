@@ -31,6 +31,10 @@
         # In a desktop terminal, hold Shift to select text the terminal's way.
         set -g mouse on
         set -g renumber-windows on
+        # A tmux copy reaches the phone's clipboard. tmux sends it as
+        # `52;;<text>`, and mosh drops all but `52;c;<text>`. %p1%.0s prints
+        # nothing, but tmux deletes an Ms that doesn't use both parameters.
+        set -as terminal-overrides ',xterm*:Ms=\E]52;c%p1%.0s;%p2%s\007'
         # Which host is this? Short, for a phone's ~50 columns
         set -g status-right '#h %H:%M'
       '';
