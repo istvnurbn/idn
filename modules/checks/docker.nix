@@ -39,6 +39,8 @@ in {
         host = nodes.machine.networking.hostName;
         client = nodes.client.networking.primaryIPAddress;
       in ''
+        import datetime as dt
+
         run = "docker run -d --pull never"
 
         start_all()
@@ -59,9 +61,9 @@ in {
             machine.wait_until_succeeds("${curl} http://127.0.0.1:8082")
             client.fail("${curl} http://${host}:8082")
             machine.succeed("iptables -w -F DOCKER-USER")
-            client.wait_until_succeeds("${curl} http://${host}:8082", timeout=30)
+            client.wait_until_succeeds("${curl} http://${host}:8082", timeout=dt.timedelta(seconds=30))
             machine.succeed("systemctl reload firewall")
-            client.wait_until_fails("${curl} http://${host}:8082", timeout=30)
+            client.wait_until_fails("${curl} http://${host}:8082", timeout=dt.timedelta(seconds=30))
 
         with subtest("containers still reach the outside"):
             machine.succeed("docker run --rm --pull never probe:latest wget -qO- http://${client}:8000/ | grep client")

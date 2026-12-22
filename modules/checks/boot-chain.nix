@@ -89,26 +89,32 @@
             options = ["subvol=${name}"];
           };
         in
-          lib.mkIf config.bootChain.encrypted {
-            "/" = subvol "root";
-            "/persist" = subvol "persist" // {neededForBoot = true;};
-            "/nix" = subvol "nix";
-            "/swap" = subvol "swap";
-            "/mnt/data" = {
-              device = "/dev/mapper/data";
-              fsType = "btrfs";
-              options = ["nofail"];
-            };
-          };
+          lib.mkMerge [
+            # The ESP is root-only on the hosts too (system/disko.nix)
+            {"/boot".options = ["umask=0077"];}
+            (lib.mkIf config.bootChain.encrypted {
+              "/" = subvol "root";
+              "/persist" = subvol "persist" // {neededForBoot = true;};
+              "/nix" = subvol "nix";
+              "/swap" = subvol "swap";
+              "/mnt/data" = {
+                device = "/dev/mapper/data";
+                fsType = "btrfs";
+                options = ["nofail"];
+              };
+            })
+          ];
       };
       # Boot 1 runs from vda's ext4 image with no LUKS devices: no wipe, no
       # btrfs assertion, no resume device. The encrypted boot keeps all three.
       impermanence.vmRoot = !config.bootChain.encrypted;
-      # Boot 1 has no data keyfile, so systemd-cryptsetup@data can ask for a
-      # passphrase on the console. That agent takes over the serial device the
-      # test backdoor writes stderr to, and later writes fail with EIO
-      # (test-instrumentation.nix keeps getty off it for the same reason)
-      systemd.services.systemd-ask-password-console.enable = config.bootChain.encrypted;
+      # Boot 1 makes the data disk, so it goes without the aspect's crypttab:
+      # systemd-cryptsetup@data would start as soon as sgdisk names the
+      # partition, before there's a LUKS header on it. With a header but no
+      # keyfile it could ask for a passphrase on the console, and that agent
+      # takes over the serial device the test backdoor writes stderr to: later
+      # writes fail with EIO.
+      environment.etc.crypttab.enable = config.bootChain.encrypted;
 
       specialisation.encrypted.configuration.bootChain.encrypted = true;
 
@@ -140,6 +146,8 @@ in {
       extraModules = [vm];
 
       testScript = {nodes, ...}: ''
+        import datetime as dt
+
         host = "${nodes.machine.networking.hostName}"
         ssh = "${pkgs.openssh}/bin/ssh -i /root/key -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null"
         root = "/dev/disk/by-partlabel/disk-main-root"
@@ -207,9 +215,9 @@ in {
             machine.shutdown()
             # systemd-boot enrolls the keys in Setup Mode, then resets the machine
             machine.start(allow_reboot=True)
-            machine.wait_for_console_text(prompt, timeout=300)
+            machine.wait_for_console_text(prompt, timeout=dt.timedelta(seconds=300))
             machine.send_console("${passphrase}\n")
-            machine.wait_for_console_text(unlocked, timeout=120)
+            machine.wait_for_console_text(unlocked, timeout=dt.timedelta(seconds=120))
             machine.wait_for_unit("multi-user.target")
             status = machine.succeed("bootctl status")
             assert "Secure Boot: enabled (user)" in status, status
@@ -218,29 +226,29 @@ in {
 
         with subtest("the console passphrase prompt reads the hu keymap"):
             reboot()
-            machine.wait_for_console_text(prompt, timeout=300)
+            machine.wait_for_console_text(prompt, timeout=dt.timedelta(seconds=300))
             machine.send_chars("${lib.replaceStrings ["y" "z"] ["z" "y"] passphrase}\n")
-            machine.wait_for_console_text(unlocked, timeout=120)
+            machine.wait_for_console_text(unlocked, timeout=dt.timedelta(seconds=120))
             machine.wait_for_unit("multi-user.target")
 
         with subtest("a client unlocks root over initrd SSH on port 2222"):
             reboot()
-            machine.wait_for_console_text(prompt, timeout=300)
+            machine.wait_for_console_text(prompt, timeout=dt.timedelta(seconds=300))
             client.wait_for_open_port(2222, host)
             client.succeed(f"echo ${passphrase} | timeout 60 {ssh} -tt -p 2222 root@{host}")
-            machine.wait_for_console_text(unlocked, timeout=120)
+            machine.wait_for_console_text(unlocked, timeout=dt.timedelta(seconds=120))
             machine.wait_for_unit("multi-user.target")
 
         with subtest("with the TPM enrolled, root unlocks without a passphrase"):
             # Secure Boot's state (PCR 7), and PCR 15 before the volume key is measured into it
             machine.succeed(f"PASSWORD=${passphrase} systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7+15:sha256={'0' * 64} {root}")
             reboot()
-            machine.wait_for_console_text(unlocked, timeout=120)
+            machine.wait_for_console_text(unlocked, timeout=dt.timedelta(seconds=120))
             machine.wait_for_unit("multi-user.target")
 
         with subtest("the data disk opens after root, through its keyfile"):
             # Stage 2's unit, so the initrd didn't open it
-            machine.wait_for_unit("systemd-cryptsetup@data.service", timeout=60)
+            machine.wait_for_unit("systemd-cryptsetup@data.service", timeout=dt.timedelta(seconds=60))
             assert machine.succeed("findmnt -no SOURCE /mnt/data").strip() == "/dev/mapper/data"
             machine.succeed(
                 f"cryptsetup open --test-passphrase --key-file=/persist/etc/secrets/data.key {data}",

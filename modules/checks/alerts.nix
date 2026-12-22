@@ -146,6 +146,7 @@ in {
       ];
 
       testScript = {nodes, ...}: ''
+        import datetime as dt
         import json
 
         def pushed():
@@ -171,7 +172,7 @@ in {
             for node in [client, machine]:
                 node.wait_for_unit("tailscaled.service")
                 node.succeed(f"tailscale up --login-server https://client:8443 --auth-key {key} --accept-dns=false")
-            machine.wait_until_succeeds("tailscale ping --until-direct=false -c 1 client", timeout=60)
+            machine.wait_until_succeeds("tailscale ping --until-direct=false -c 1 client", timeout=dt.timedelta(seconds=60))
             # tailscale ping's default fails without a direct path, however
             # many pings DERP answers: the check must not use it
             machine.fail("tailscale ping -c 3 --timeout 10s client")

@@ -58,7 +58,9 @@
     (lib.attrValues config.disko.devices.disk);
   in {
     disko.tests = {
-      inherit bootCommands;
+      # Python's datetime for the timeouts here and in the tests' own snippets:
+      # disko runs bootCommands first, in the same script as extraChecks
+      bootCommands = "import datetime as dt\n" + bootCommands;
       extraChecks = ''
         import json
 
@@ -70,7 +72,7 @@
 
         with subtest("the mounts match the layout"):
             for target, want in layout.items():
-                machine.wait_until_succeeds(f"mountpoint -q {target}", timeout=60)
+                machine.wait_until_succeeds(f"mountpoint -q {target}", timeout=dt.timedelta(seconds=60))
                 got = json.loads(machine.succeed(f"findmnt -J -o SOURCE,FSTYPE,FSROOT -M {target}"))["filesystems"][0]
                 source = got["source"].split("[")[0]
                 source_dev, want_dev = machine.succeed(f"readlink -f {source} {want['device']}").split()

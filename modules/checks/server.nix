@@ -35,6 +35,8 @@
         user = lib.head nodes.machine.services.openssh.settings.AllowUsers;
         homes = lib.attrNames (nodes.machine.home-manager.users or {});
       in ''
+        import datetime as dt
+
         # -n keeps ssh off stdin: that's the VM console the driver sends its
         # commands over, and ssh would swallow them
         ssh = "${pkgs.openssh}/bin/ssh -n -i /root/key -o BatchMode=yes -o StrictHostKeyChecking=no"
@@ -63,7 +65,7 @@
             uid = machine.succeed("id -u ${user}").strip()
             # With no session left, logind removes /run/user/<uid>, tmux's
             # socket with it, 10 s (UserStopDelaySec) later: wait past that
-            machine.sleep(15)
+            machine.sleep(duration=dt.timedelta(seconds=15))
             machine.succeed(f"test -S /run/user/{uid}/tmux-{uid}/default")
             client.succeed(f"{ssh} ${user}@${host} tmux has-session -t main")
 
@@ -80,7 +82,7 @@
             assert "Permission denied (publickey)" in out, repr(out)
 
         with subtest("one failed login locks the client out (PerSourcePenalties)"):
-            client.wait_until_fails(f"{ssh} ${user}@${host} true", timeout=30)
+            client.wait_until_fails(f"{ssh} ${user}@${host} true", timeout=dt.timedelta(seconds=30))
       '';
     };
 

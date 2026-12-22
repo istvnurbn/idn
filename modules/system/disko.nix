@@ -36,6 +36,7 @@ in {
       };
     };
     nixos = {
+      config,
       host,
       lib,
       ...
@@ -133,7 +134,9 @@ in {
           if encrypted
           then "/dev/mapper/crypted"
           else "/dev/disk/by-partlabel/disk-main-root";
-        kernelParams = ["resume_offset=${toString cfg.resumeOffset}"];
+        # Not in a VM without a resume device (impermanence.vmRoot): systemd
+        # refuses an offset alone
+        kernelParams = lib.mkIf (config.boot.resumeDevice != "") ["resume_offset=${toString cfg.resumeOffset}"];
       };
     };
   };

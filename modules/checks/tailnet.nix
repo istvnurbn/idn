@@ -172,6 +172,7 @@ in {
         internet4 = "203.0.113.2";
         internet6 = "2001:db8:113::2";
       in ''
+        import datetime as dt
         import json
 
         start_all()
@@ -199,27 +200,27 @@ in {
             assert "0.0.0.0/0" in (prefs["AdvertiseRoutes"] or []), prefs
             client.succeed(up)
             server = machine.succeed("tailscale ip -4").strip()
-            client.wait_until_succeeds(f"tailscale ping {server}", timeout=60)
+            client.wait_until_succeeds(f"tailscale ping {server}", timeout=dt.timedelta(seconds=60))
 
         with subtest("the client reaches the internet only through the exit node"):
             client.fail("${curl} http://${internet4}/")
             machine.succeed("headscale policy set -f ${policy}")
             machine.succeed("headscale nodes approve-routes --identifier 1 --routes 0.0.0.0/0,::/0")
-            client.wait_until_succeeds(f"tailscale set --exit-node={server}", timeout=60)
-            client.wait_until_succeeds("${curl} http://${internet4}/", timeout=60)
-            client.wait_until_succeeds("${curl} 'http://[${internet6}]/'", timeout=60)
+            client.wait_until_succeeds(f"tailscale set --exit-node={server}", timeout=dt.timedelta(seconds=60))
+            client.wait_until_succeeds("${curl} http://${internet4}/", timeout=dt.timedelta(seconds=60))
+            client.wait_until_succeeds("${curl} 'http://[${internet6}]/'", timeout=dt.timedelta(seconds=60))
             client.succeed("tailscale set --exit-node=")
-            client.wait_until_fails("${curl} http://${internet4}/", timeout=30)
+            client.wait_until_fails("${curl} http://${internet4}/", timeout=dt.timedelta(seconds=30))
 
         with subtest("the client's resolver comes from headscale's environment"):
             dns = client.succeed("tailscale dns status")
             assert "192.0.2.53" in dns and "nextdns" not in dns, dns
 
         with subtest("Headplane serves its login page"):
-            machine.wait_until_succeeds("${curl} http://127.0.0.1:3000/admin/login", timeout=60)
+            machine.wait_until_succeeds("${curl} http://127.0.0.1:3000/admin/login", timeout=dt.timedelta(seconds=60))
 
         with subtest("atuin answers on loopback, closed to sign-ups, without v1 sync"):
-            machine.wait_until_succeeds("${curl} http://127.0.0.1:8888/", timeout=60)
+            machine.wait_until_succeeds("${curl} http://127.0.0.1:8888/", timeout=dt.timedelta(seconds=60))
             code = "${pkgs.curl}/bin/curl -s -o /dev/null -w '%{http_code}'"
             register = machine.succeed(f"{code} -X POST -H 'Content-Type: application/json' -d '{{\"username\":\"u\",\"email\":\"u@example.com\",\"password\":\"secretpassword\"}}' http://127.0.0.1:8888/register")
             assert register.startswith("4"), register
@@ -246,15 +247,15 @@ in {
             assert machine.succeed(callback) == "404"
             machine.succeed("systemctl is-active headscale-oidc.service")
             machine.succeed("install -D -m 644 ${discovery} /run/issuer/openid-configuration")
-            machine.wait_until_succeeds(f"[ $({callback}) = 400 ]", timeout=60)
-            machine.wait_until_succeeds("[ $(systemctl show -P ActiveState headscale-oidc.service) = inactive ]", timeout=60)
+            machine.wait_until_succeeds(f"[ $({callback}) = 400 ]", timeout=dt.timedelta(seconds=60))
+            machine.wait_until_succeeds("[ $(systemctl show -P ActiveState headscale-oidc.service) = inactive ]", timeout=dt.timedelta(seconds=60))
             machine.fail("test -e /run/headscale-oidc/restarted")
 
         with subtest("a broken issuer gets one restart, then headscale-oidc gives up"):
             # A document with no issuer: it answers, and headscale rejects it
             machine.succeed("echo '{}' > /run/issuer/openid-configuration")
             machine.succeed("systemctl restart headscale.service")
-            machine.wait_until_succeeds("systemctl is-failed headscale-oidc.service", timeout=60)
+            machine.wait_until_succeeds("systemctl is-failed headscale-oidc.service", timeout=dt.timedelta(seconds=60))
             machine.succeed("systemctl is-active headscale.service")
             restarts = machine.succeed("journalctl -o cat -u headscale-oidc.service | grep -c 'restarting headscale'")
             assert restarts.strip() == "2", restarts  # one per subtest
