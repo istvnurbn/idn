@@ -58,6 +58,21 @@
         with subtest("${user} logs in with a key"):
             client.succeed(f"{ssh} ${user}@${host} true")
 
+        with subtest("a tmux session outlives the login that started it"):
+            client.succeed(f"{ssh} ${user}@${host} tmux new -d -s main")
+            uid = machine.succeed("id -u ${user}").strip()
+            # With no session left, logind removes /run/user/<uid>, tmux's
+            # socket with it, 10 s (UserStopDelaySec) later: wait past that
+            machine.sleep(15)
+            machine.succeed(f"test -S /run/user/{uid}/tmux-{uid}/default")
+            client.succeed(f"{ssh} ${user}@${host} tmux has-session -t main")
+
+        with subtest("mosh-server starts over SSH"):
+            # It refuses to start without a UTF-8 locale. The client reads
+            # MOSH CONNECT <port> <key>; the server then waits for it alone.
+            out = client.succeed(f"{ssh} ${user}@${host} mosh-server new -s")
+            assert "MOSH CONNECT" in out, repr(out)
+
         with subtest("root is refused, and keys are the only method offered"):
             out = client.fail(f"{ssh} root@${host} true 2>&1")
             # repr: ssh ends its messages in \r\n, and the build log drops
@@ -69,7 +84,7 @@
       '';
     };
 
-  shared = with den.aspects; [server-base nix sudo openssh shell deploy-safety];
+  shared = with den.aspects; [server-base nix sudo openssh remote-shell shell deploy-safety];
 in {
   den.hosts.x86_64-linux.vm-server = serverTest {lockedModules = false;};
   den.aspects.vm-server.includes = shared;

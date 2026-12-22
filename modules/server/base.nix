@@ -60,7 +60,6 @@
       dnsutils
       htop
       jq
-      tmux
     ];
 
     # Keep the serial console visible when testing with `nixos-rebuild build-vm`.

@@ -45,6 +45,7 @@
       server-base
       sudo
       openssh
+      remote-shell
       shell
       avahi
       tailscale

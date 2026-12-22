@@ -29,6 +29,7 @@
       locale
       sudo
       openssh
+      remote-shell
       shell
       tailscale
       syncthing

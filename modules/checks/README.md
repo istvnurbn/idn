@@ -31,7 +31,7 @@ nix build .#checks.x86_64-linux.<name> -L
 
 ### VM tests
 
-- [`vm-server` and `vm-internet-facing`](server.nix): the shared server aspects and their hardening, booted next to a client.
+- [`vm-server` and `vm-internet-facing`](server.nix): the shared server aspects and their hardening, booted next to a client. A tmux session outlives the login that started it, and mosh-server starts over SSH.
 - [`vm-docker`](docker.nix): Docker's hardening, on the hosts' btrfs storage driver. A port published without an address stays on loopback, `denyForwarded` keeps other machines off a port published on every address, containers still reach out, and the host reaches containers on internal networks.
 - [`vm-alerts`](alerts.nix): the Pushover alerts for disk space, for a watched peer going down and coming back (a peer that answers only through DERP is up), and for a certificate that can't be checked, each sent once per change of state. They go to a stand-in for Pushover's API, with the credentials from a sops file that sops-nix decrypts at boot.
 - [`vm-tailnet`](tailnet.nix): semaphore's tailnet. A server and a client register with headscale, the client's internet traffic leaves through the server as exit node past Docker's forward deny, the tailnet's resolver comes from headscale's environment, Headplane and atuin answer, Docker still works after the kernel module lock, and headscale turns OIDC on once the issuer answers, however late it comes up.

@@ -45,6 +45,19 @@
   # Every key the fleet publishes for one user, whichever host it's on.
   userKeys = name: ssh-keys:
     lib.concatMap (e: lib.toList (e.value.users.${name} or [])) ssh-keys;
+
+  # Keys of devices that aren't den hosts, so no host aspect publishes them:
+  # steve's phone. They log in like the roster's keys, at the disk-unlock
+  # prompt too (luks-ssh-unlock reads authorizedKeys), but stay out of git's
+  # allowed signers: these devices sign no commits. A Secure Enclave key
+  # never leaves its phone, so a wipe, a restore or a new phone means a new
+  # key: replace it here and deploy every host.
+  deviceKeys = {
+    steve = [
+      # Prompt 3's Secure Enclave key
+      "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBGVKVFhOSVtJ4xK89Z3jXBhqNU5MQ03hLXXLJ44egXD5CgolnITdnTO6T9PFWSpHoCtMiuje96gEqSMyw9aePmU= steve@iphone"
+    ];
+  };
 in {
   # Each host aspect publishes its own keys under `ssh-keys`:
   #   ssh-keys.host = "<host public key>";             (optional)
@@ -94,7 +107,8 @@ in {
         knownHosts = knownHosts ssh-keys;
       };
 
-      users.users.${user.name}.openssh.authorizedKeys.keys = userKeys user.name ssh-keys;
+      users.users.${user.name}.openssh.authorizedKeys.keys =
+        userKeys user.name ssh-keys ++ deviceKeys.${user.name} or [];
 
       programs.ssh.extraConfig = deployRoutes;
     };

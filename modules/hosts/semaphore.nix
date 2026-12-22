@@ -24,6 +24,7 @@
       server-internet-facing
       sudo
       openssh
+      remote-shell
       shell
       tailscale
 
