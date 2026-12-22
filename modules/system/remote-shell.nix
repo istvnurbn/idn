@@ -27,9 +27,14 @@
       # but logind keeps a session (and the user's runtime folder) while tmux
       # still runs in it, as vm-server checks.
       extraConfig = ''
-        # A swipe scrolls (into copy mode), a tap picks a window or pane.
-        # In a desktop terminal, hold Shift to select text the terminal's way.
+        # The wheel scrolls (into copy mode), a click picks a window or pane.
+        # Hold Shift to select text the terminal's way.
         set -g mouse on
+        # Page Up scrolls back without the prefix: Prompt on the iPhone sends
+        # nothing for a swipe, but its keyboard can have Page Up and Page Down
+        # keys. Paging down to the bottom leaves copy mode (-e). Full-screen
+        # programs (less, vim) still get the key.
+        bind -n PPage if -F '#{alternate_on}' 'send PPage' 'copy-mode -eu'
         set -g renumber-windows on
         # A tmux copy reaches the phone's clipboard. tmux sends it as
         # `52;;<text>`, and mosh drops all but `52;c;<text>`. %p1%.0s prints
