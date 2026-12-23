@@ -62,7 +62,7 @@
       ];
     };
 
-    provides.to-users.homeManager = {
+    homeManager = {
       imports = [inputs.plasma-manager.homeModules.plasma-manager];
     };
 

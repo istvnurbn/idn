@@ -145,7 +145,7 @@
 
         # Runs `defaults write` as root, so a bare domain lands in
         # /var/root/Library/Preferences: system-wide domains need their full path.
-        # Per-user prefs go through home-manager (provides.to-users below, or the
+        # Per-user prefs go through home-manager (homeManager below, or the
         # user's own aspect).
         CustomSystemPreferences = {
           # Security: check for software updates daily
@@ -163,7 +163,7 @@
 
     # Every user on a Mac gets the module and these privacy/hygiene prefs;
     # personal preferences live in each user's aspect (<user>._.darwin-settings).
-    provides.to-users.homeManager = {
+    homeManager = {
       imports = [inputs.nix-plist-manager.homeManagerModules.default];
 
       programs.nix-plist-manager = {

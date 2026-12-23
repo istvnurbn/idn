@@ -69,8 +69,6 @@
     };
 
     # Locally, the host's user reads and writes media/ and torrents/ too
-    provides.to-users = {user, ...}: {
-      nixos.users.users.${user.name}.extraGroups = ["homelab"];
-    };
+    provides.to-users.user.extraGroups = ["homelab"];
   };
 }

@@ -1,6 +1,6 @@
 {
   den.aspects.firefox = let
-    # Shared with the home-manager profile below (provides.to-users.homeManager)
+    # Shared with the home-manager profile below (homeManager)
     # so the same policies apply on nixos and darwin alike.
     policies = {
       EnterprisePoliciesEnabled = true;
@@ -55,7 +55,7 @@
       ];
     };
 
-    provides.to-users.homeManager = {
+    homeManager = {
       programs.firefox = {
         enable = true;
 
