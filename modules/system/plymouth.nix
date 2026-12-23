@@ -10,7 +10,10 @@
           ];
         };
 
-        consoleLogLevel = 3;
+        # 2, not 3: amdgpu logs "Overdrive is enabled" as critical (level 2) just
+        # before Plymouth starts, and 3 would print it over the splash. Critical
+        # messages still reach the journal; alerts and panics still show here.
+        consoleLogLevel = 2;
         kernelParams = [
           "quiet"
           "udev.log_level=3"
