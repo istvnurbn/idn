@@ -2,20 +2,20 @@
 # from the mountpoints in disko.nix, so they are not declared here.
 # Check den.aspects.disko-btrfs-impermanence-main to get an idea.
 {
-  den,
   inputs,
   lib,
   ...
 }: let
   # One aspect's `persist` or `persistHome` value: an attribute set with only
-  # `directories` and `files` lists, so a misspelled name or a plain list
-  # stops evaluation. Not a submodule, which reads "/etc/lact" as a module path.
+  # `directories` and `files` lists. den checks every value against it, so a
+  # misspelled name or a plain list stops evaluation and names the aspect.
+  # Not a submodule, which reads "/etc/lact" as a module path.
   entry =
     lib.types.addCheck (lib.types.attrsOf (lib.types.listOf lib.types.anything))
     (e: lib.subtractLists ["directories" "files"] (lib.attrNames e) == [])
     // {description = "attribute set of `directories` and `files` lists";};
 
-  # A quirk's value is a list with one entry per aspect that set it
+  # A den attribute's value is a list with one entry per aspect that set it
   merge = entries: {
     hideMounts = true;
     directories = lib.unique (lib.concatMap (e: e.directories or []) entries);
@@ -30,50 +30,25 @@ in {
 
   # Aspects list what they keep: `persist` for system paths, `persistHome`
   # for paths relative to the user's home. Hosts without impermanence
-  # have no collector, so the lists are simply unused there.
-  den.quirks.persist.description = "System paths kept on /persist";
-  den.quirks.persistHome.description = "Home paths kept on /persist";
-
-  # Hands every aspect's lists to the impermanence module. The values pass
-  # through a typed option first, so the module system checks each entry.
-  den.aspects.impermanence.collect = {
-    nixos = {
-      config,
-      persist,
-      ...
-    }: {
-      options.impermanence.persist = lib.mkOption {
-        type = lib.types.listOf entry;
-        internal = true;
-      };
-      config = {
-        impermanence.persist = persist;
-        environment.persistence."/persist" = merge config.impermanence.persist;
-      };
-    };
-    homeManager = {
-      config,
-      persistHome,
-      ...
-    }: {
-      options.impermanence.persistHome = lib.mkOption {
-        type = lib.types.listOf entry;
-        internal = true;
-      };
-      config = {
-        impermanence.persistHome = persistHome;
-        home.persistence."/persist" = merge config.impermanence.persistHome;
-      };
-    };
+  # don't read them, so the lists are simply unused there.
+  den.attributes.persist = {
+    description = "System paths kept on /persist";
+    type = entry;
+  };
+  den.attributes.persistHome = {
+    description = "Home paths kept on /persist";
+    type = entry;
   };
 
   den.aspects.impermanence = {
-    # Without the collector the root would be wiped and nothing persisted
-    includes = [den.aspects.impermanence.collect];
+    homeManager = {persistHome, ...}: {
+      home.persistence."/persist" = merge persistHome;
+    };
 
     nixos = {
       config,
       lib,
+      persist,
       utils,
       ...
     }: let
@@ -98,6 +73,8 @@ in {
           message = "impermanence: / must be the `root` subvolume of a btrfs disk (see den.aspects.disko-btrfs-impermanence-main)";
         }
       ];
+
+      environment.persistence."/persist" = merge persist;
 
       boot.resumeDevice = lib.mkIf config.impermanence.vmRoot (lib.mkForce "");
 

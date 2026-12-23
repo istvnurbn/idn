@@ -15,7 +15,7 @@
 - **Multi-platform:** macOS, NixOS and WSL hosts are all composed from the same shared aspects.
 - **Opt-in impermanence:** the btrfs root is wiped on every boot. Every aspect declares what it needs to survive and hosts that don’t opt in simply ignore these entries.
 - **Cross-entity user config:** aspects deliver their per-user home manager payload to every user of the host.
-- **Convenient to use** — `just` wraps [`nh`](https://github.com/nix-community/nh) with the same subcommands and each host is also exposed as a flake app: `nix run .#hostname`
+- **Convenient to use** — `just` wraps [`nh`](https://github.com/nix-community/nh) with the same subcommands and each host is also exposed as a flake app on its own platform: `nix run .#hostname`
 
 ## How it works
 

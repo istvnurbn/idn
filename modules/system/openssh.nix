@@ -22,7 +22,7 @@
           "${e.source.host.name}.local"
           "${e.source.host.name}.${tailnetDomain}"
         ];
-      }) (lib.filter (e: e.value ? host) ssh-keys))
+      }) (lib.filter (e: e.value.host != null) ssh-keys))
     // {
       # Avoid a TOFU prompt on the first SSH-based git clone from a fresh host.
       "github.com".publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl";
@@ -44,7 +44,7 @@
 
   # Every key the fleet publishes for one user, whichever host it's on.
   userKeys = name: ssh-keys:
-    lib.concatMap (e: lib.toList (e.value.users.${name} or [])) ssh-keys;
+    lib.concatMap (e: e.value.users.${name} or []) ssh-keys;
 
   # Keys of devices that aren't den hosts, so no host aspect publishes them:
   # steve's phone. They log in like the roster's keys, at the disk-unlock
@@ -61,8 +61,24 @@
 in {
   # Each host aspect publishes its own keys under `ssh-keys`:
   #   ssh-keys.host = "<host public key>";             (optional)
-  #   ssh-keys.users.<name> = "<that user's key on this host>";
-  den.quirks.ssh-keys.description = "SSH public keys a host publishes to the fleet";
+  #   ssh-keys.users.<name> = "<that user's key on this host>";   (or a list)
+  # Typed, so a misspelled field stops evaluation instead of leaving a key
+  # out of the roster.
+  den.attributes.ssh-keys = {
+    description = "SSH public keys a host publishes to the fleet";
+    type = lib.types.submodule {
+      options = {
+        host = lib.mkOption {
+          type = lib.types.nullOr lib.types.str;
+          default = null;
+        };
+        users = lib.mkOption {
+          type = with lib.types; attrsOf (coercedTo str lib.singleton (listOf str));
+          default = {};
+        };
+      };
+    };
+  };
 
   # Every host sees every host's keys. collectAll rather than collect:
   # collect only reaches sibling scopes, which leaves out hexley (darwin).

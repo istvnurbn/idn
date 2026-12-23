@@ -19,7 +19,7 @@
       url = "github:nix-darwin/nix-darwin";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
-    den.url = "github:denful/den/9bdfbc2123a96c1a96ffd2e76241d321741e0dc8";
+    den.url = "github:denful/den/v0.21.0";
     disko = {
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";

@@ -7,7 +7,7 @@
 }: {
   flake-file.inputs = {
     flake-file.url = "github:denful/flake-file/v0.7.0";
-    den.url = "github:denful/den/9bdfbc2123a96c1a96ffd2e76241d321741e0dc8";
+    den.url = "github:denful/den/v0.21.0";
   };
 
   imports = [
@@ -16,6 +16,12 @@
   ];
 
   den = {
+    # An aspect or host key that nothing declares stops evaluation. Without
+    # this den drops it silently: a misspelt persistHome would build, and the
+    # next boot would wipe that folder.
+    schema.aspect.isStrict = true;
+    schema.host.isStrict = true;
+
     schema.user.classes = lib.mkDefault ["homeManager"];
     # Host aspects' homeManager and persistHome reach every user.
     # Without it impermanence keeps none of a user's home paths.
