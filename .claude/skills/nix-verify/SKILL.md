@@ -12,7 +12,7 @@ Identical drvPath means identical system: that is the bar for a refactor. For an
 
 ## 1. Snapshot
 
-`snapshot.nix`, next to this file, prints the drvPath of every `checks.<system>.<name>`: `host-<name>` is that host's toplevel, `vm-*` are the VM tests. Each run takes about a minute.
+`snapshot.nix`, next to this file, prints the drvPath of every `checks.<system>.<name>`: `host-<name>` is that host's toplevel, `vm-*` are the VM tests. Each run takes about a minute and 12 GB of memory, so run one at a time.
 
 ```bash
 R=$(git rev-parse --show-toplevel) S=<scratchpad>/nix-verify; mkdir -p "$S"
