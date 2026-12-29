@@ -82,6 +82,16 @@
         ];
       };
 
+      # The board's Intel I226-V (eno1) can drop off the PCIe bus while ASPM
+      # L1 is on its link, a known I226 failure: the kernel logs "PCIe link
+      # lost, device now detached" and wired networking stays down until a PCI
+      # rescan or a reboot. Keep this one link out of L1; every other link
+      # keeps ASPM. pcie_aspm=off wouldn't do it: it leaves the firmware's L1
+      # as it is.
+      services.udev.extraRules = ''
+        ACTION=="add", SUBSYSTEM=="pci", ATTR{vendor}=="0x8086", ATTR{device}=="0x125c", ATTR{link/l1_aspm}="0"
+      '';
+
       programs.gamescope.package = pkgs.gamescope_git;
 
       services.hardware.openrgb.motherboard = "amd";
