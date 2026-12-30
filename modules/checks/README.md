@@ -19,7 +19,7 @@ To run one check alone (`-L` prints its log as it runs; on hexley the system is 
 nix build .#checks.x86_64-linux.<name> -L
 ```
 
-`vm-boot-chain` can hang when it runs alongside the other VM tests. Alone, it passes.
+`vm-boot-chain` can hang when it runs alongside the other VM tests. Alone, it passes, so on Linux `just check` builds it first. `nix flake check` then finds it in the store and doesn't run it again.
 
 ## What each proves
 

@@ -31,7 +31,7 @@ istvnurbn's dendritic nixconfig: one Nix flake for every machine in the fleet (m
 | --- | --- |
 | `just write` | regenerate `flake.nix` |
 | `just update` | update the inputs and commit the lock file |
-| `just check` | `nix flake check .`: this platform's hosts (`host-*`), `treefmt`, `check-flake-file`, and on Linux every VM test |
+| `just check` | `nix flake check .`: this platform's hosts (`host-*`), `treefmt`, `check-flake-file`, and on Linux every VM test, `vm-boot-chain` first and alone |
 | `just build`, `test`, `boot`, `switch` | `nh os …` (`nh darwin …` on macOS) |
 | `just rollback`, `info`, `repl`, `clean` | generations, a REPL, garbage collection |
 | `just bump-stable 27.05` | move the stable inputs, once every 27.05 branch exists; a new stable input also needs its branch check in this recipe |
@@ -44,7 +44,7 @@ istvnurbn's dendritic nixconfig: one Nix flake for every machine in the fleet (m
 - The `nix-verify` skill (`.claude/skills/nix-verify/`) snapshots every check's drvPath before and after a change. An identical drvPath means an identical system: that's the bar for a refactor, and an intended change must explain every check that changed. Use it whenever an aspect other hosts use changes. Every host's closure holds a copy of the repo (`nix.registry.idn`), so any edit changes every host: `snapshot.nix` pins the registry, and the VM and install tests drop it.
 - The flake only sees files git knows: `git add -N` a new `.nix` file before building.
 - hexley (aarch64-darwin) builds only on hexley; elsewhere it's evaluated, not built.
-- `vm-boot-chain` can hang when it runs in parallel with the other VM tests; alone it passes.
+- `vm-boot-chain` can hang when it runs in parallel with the other VM tests; alone it passes. That's why `just check` builds it first; do the same before a plain `nix flake check` on Linux.
 
 ## Conventions
 

@@ -9,7 +9,16 @@ write:
 update *args:
     nix flake update --commit-lock-file --flake . {{ args }}
 
-# Run nix flake check: this platform's hosts, formatting and, on Linux, the VM tests
+# vm-boot-chain can hang next to the other VM tests, so build it first, alone.
+# The full check then finds it in the store and doesn't run it again
+# Run nix flake check: this platform's hosts, formatting and the VM tests
+[linux]
+check:
+    nix build --no-link .#checks.x86_64-linux.vm-boot-chain
+    nix flake check .
+
+# Run nix flake check: this platform's hosts and formatting
+[macos]
 check:
     nix flake check .
 

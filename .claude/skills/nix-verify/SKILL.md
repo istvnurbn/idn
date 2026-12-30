@@ -48,7 +48,7 @@ nix build -L --no-link --no-update-lock-file .#checks.x86_64-linux.vm-boot-chain
 nix flake check --no-update-lock-file
 ```
 
-`nix flake check --no-update-lock-file` is `just check` without lock-file writes. It builds this machine's platform only (`host-*`, `treefmt`, `check-flake-file`, and on Linux the VM tests).
+Together that's `just check` without lock-file writes. It builds this machine's platform only (`host-*`, `treefmt`, `check-flake-file`, and on Linux the VM tests).
 
 ## 4. Report
 
