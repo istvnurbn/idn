@@ -41,7 +41,14 @@ nix run --inputs-from . nixpkgs#nix-diff -- --color never <before .drv> <after .
 
 ## 3. Check
 
-`nix flake check --no-update-lock-file`: `just check` without lock-file writes. It builds this machine's platform only (`host-*`, `treefmt`, `check-flake-file`, and on Linux the VM tests).
+On Linux, build `vm-boot-chain` by itself first: next to the other VM tests it can hang. The full check then finds it built and doesn't run it again.
+
+```bash
+nix build -L --no-link --no-update-lock-file .#checks.x86_64-linux.vm-boot-chain   # Linux only
+nix flake check --no-update-lock-file
+```
+
+`nix flake check --no-update-lock-file` is `just check` without lock-file writes. It builds this machine's platform only (`host-*`, `treefmt`, `check-flake-file`, and on Linux the VM tests).
 
 ## 4. Report
 

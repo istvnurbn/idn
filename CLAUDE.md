@@ -46,27 +46,9 @@ istvnurbn's dendritic nixconfig: one Nix flake for every machine in the fleet (m
 - hexley (aarch64-darwin) builds only on hexley; elsewhere it's evaluated, not built.
 - `vm-boot-chain` can hang when it runs in parallel with the other VM tests; alone it passes.
 
-## Checks
-
-| Check | Proves |
-| --- | --- |
-| `host-<name>` | each host of this platform builds |
-| `vm-server`, `vm-internet-facing` | the server aspects and their hardening, next to a client; a tmux session outlives its login, mosh-server starts |
-| `vm-docker` | on the btrfs storage driver: an unaddressed port stays on loopback, `denyForwarded` keeps other machines off, egress works, the host reaches internal networks |
-| `vm-alerts` | disk, peer and certificate alerts, each once per state change (a peer answering only through DERP is up), against a stand-in Pushover, credentials through sops-nix |
-| `vm-tailnet` | headscale registration, an exit node past Docker's forward deny, the resolver from headscale's environment, Headplane, atuin, Docker after the module lock, OIDC once a late issuer answers |
-| `vm-samba` | the shares' rights; SMB on the LAN interface only, and the LAN address through a trusted interface's route, as the tailnet reaches it |
-| `vm-boot-chain` | Secure Boot through lanzaboote, the `hu` passphrase prompt, initrd SSH, TPM unlock, the data keyfile, hibernate and resume |
-| `install-impermanence-root`, `install-impermanence-root-luks`, `install-data` | the disko layouts install, boot and mount as declared, one `subvol=` per mount; `install-impermanence-root` builds from nixpkgs-unstable like vermilion, the `-luks` one from stable |
-| `install-hardlinks` | parallax's data layout hardlinks as the services' own users, through one bind mount |
-| `no-test-keys` | no host trusts a snakeoil SSH key or takes an initrd secret or host key from the store |
-| `nyx-kernel` | a host's CachyOS kernel is the one Nyx builds, so it comes from Nyx's cache |
-| `picard-ini-filter`, `abcde-names` | the Picard.ini filter in both directions, also under dash and nawk; abcde names files the way Picard's naming script does |
-| `treefmt`, `check-flake-file` | formatting; `flake.nix` is what flake-file would write |
-
 ## Conventions
 
-- Comment the why, generously: steve reads these files months later. Each check describes itself at the top of its file, and `modules/checks/README.md` lists every check; README.md only points there.
+- Comment the why, generously: steve reads these files months later. ponytail's one-line limit on comments doesn't apply here. Each check describes itself at the top of its file, and `modules/checks/README.md` lists every check; README.md and this file only point there.
 - A host's own secrets: `hostSecrets = import ../system/_host-secrets.nix host;`, and declare them only when `hostSecrets.exists` (`lib.optional`, `lib.optionalAttrs`). No `sopsFile` needed: the `sops` aspect defaults it to `secrets/<host>.yaml`. Shared secrets set `sopsFile = ../../secrets/shared.yaml`.
 - `writeShellApplication` runs shellcheck: a `for` over a single item needs `# shellcheck disable=SC2043`.
 - Per-interface firewall rules take iptables wildcards: `networking.firewall.interfaces."br-+"`.
