@@ -151,8 +151,9 @@
   "agent_servers": {
     "claude-acp": {
       "default_config_options": {
-        "effort": "max",
-        "model": "claude-fable-5",
+        "mode": "auto",
+        "effort": "xhigh",
+        "model": "opus",
       },
       "type": "registry",
     },
