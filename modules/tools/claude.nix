@@ -9,6 +9,28 @@
       pkgs,
       ...
     }: {
+      # shortcut: fastmcp 3.4.7, which mcp-nixos is built on, fails one test
+      # against mcp 1.30: the test compares a stored OAuth client field by
+      # field, and mcp added an `issuer`. fastmcp itself works. nixpkgs skips the
+      # same test from fastmcp 3.4.18 on (NixOS/nixpkgs#609134); the warning
+      # says when that version has arrived and this overlay can go.
+      nixpkgs.overlays = [
+        (_: prev: {
+          pythonPackagesExtensions =
+            prev.pythonPackagesExtensions
+            ++ [
+              (_: pyPrev: {
+                fastmcp =
+                  lib.warnIf (pyPrev.fastmcp.version != "3.4.7")
+                  "fastmcp is past 3.4.7: delete its overlay in modules/tools/claude.nix"
+                  (pyPrev.fastmcp.overridePythonAttrs (old: {
+                    disabledTests = old.disabledTests ++ ["test_storage_data_structure"];
+                  }));
+              })
+            ];
+        })
+      ];
+
       environment.systemPackages = with pkgs; [
         claude-code
         nodejs # plugin hooks run node, ponytail's among them
